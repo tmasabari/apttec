@@ -14,9 +14,9 @@ Example `_posts/2026-12-26-first-learning-update.md`:
 layout: post
 title: "First learning update"
 date: 2026-12-26
-journal: ath eraa
+journal: atheraa
 ---
 What I learned, built, or explored.
 ```
 
-Replace `ath eraa` with `atheraa` or `athitha`. Use one entry per file with a unique file name. Commit a post to publish it. Never put private diaries, phone numbers, personal email addresses, home addresses, school schedules, identity documents, or other sensitive information in this public repository. Git history can preserve deleted material. Keep private journals in a private repository or personal notes app.
+Set `journal` to `atheraa` or `athitha` according to the author. Use one entry per file with a unique file name. Commit a post to publish it. Never put private diaries, phone numbers, personal email addresses, home addresses, school schedules, identity documents, or other sensitive information in this public repository. Git history can preserve deleted material. Keep private journals in a private repository or personal notes app.
