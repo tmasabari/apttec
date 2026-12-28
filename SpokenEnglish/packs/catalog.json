@@ -1,0 +1,1 @@
+{"schemaVersion":2,"paths":[{"id":"en-IN--zh-Hans-CN","sourceLang":"en-IN","targetLang":"zh-Hans-CN","targetRef":"packs/targets/zh-Hans-CN.json","overlayRef":"packs/overlays/en-IN--zh-Hans-CN.json"},{"id":"ta-IN--en-IN","sourceLang":"ta-IN","targetLang":"en-IN","targetRef":"packs/targets/en-IN.json","overlayRef":"packs/overlays/ta-IN--en-IN.json"}]}

@@ -1,31 +1,18 @@
 <!doctype html>
 <html lang="en-IN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f9fc">
-  <meta name="description" content="Learn practical English from Tamil, one conversation at a time. Public beta, offline-first.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <title>Spoken English Beta · பேசிப் பழகு</title>
-  <script type="module" src="app.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f9fc"><title>Spoken Languages Beta</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><script type="module" src="app.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header>
-    <div class="topbar">
-      <a class="brand" href="#/" aria-label="Spoken English — Home"><span class="brand-icon" lang="ta">அ</span><span>Spoken <strong>English</strong><small lang="ta">பேசிப் பழகு <span lang="en-IN">· Beta</span></small></span></a>
-      <div class="header-actions"><span class="offline-status" id="offlineStatus" role="status">Checking offline…</span><button id="retryOffline" class="button small" hidden>Retry offline setup</button><button id="settingsBtn" class="button settings-toggle" aria-expanded="false" aria-controls="settingsPanel">⚙ Settings <span aria-hidden="true">⌄</span></button></div>
-    </div>
-    <section id="settingsPanel" class="settings-panel" aria-label="Global learning preferences" hidden>
-      <div class="settings-switches"><label class="switch-label"><input id="showEnglish" type="checkbox" role="switch" checked><span class="switch-track" aria-hidden="true"></span><span>Show English</span></label><label class="switch-label"><input id="tanglish" type="checkbox" role="switch" aria-label="Show Tanglish transliteration"><span class="switch-track" aria-hidden="true"></span><span>Tanglish</span></label></div>
-      <div class="speed-setting"><label for="speechRate">Speed <output id="speedValue" for="speechRate">100%</output></label><div><input id="speechRate" type="range" min="70" max="100" step="10" value="100"><div class="speed-marks" aria-hidden="true"><span>70</span><span>80</span><span>90</span><span>100%</span></div></div></div>
-      <label class="dictionary-setting" for="dictionary">Dictionary <select id="dictionary"><option value="cambridge">Cambridge</option><option value="google">Google</option></select></label>
-    </section>
-  </header>
-  <main id="main" tabindex="-1" class="container"><div class="loading">Loading lessons…</div></main>
-  <footer>Beta · Draft lessons · No account · Progress stays on this device</footer>
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-</body>
-</html>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="topbar"><a class="brand" href="#/" lang="en-IN">Spoken Languages · Beta</a><div class="header-actions"><span id="offlineStatus" class="offline-status" role="status" lang="en-IN">Checking offline…</span><button id="retryOffline" class="small" data-ui="Retry offline setup" hidden>Retry offline setup</button><button id="settingsBtn" disabled class="small" data-ui="Settings" aria-expanded="false" aria-controls="settingsPanel">Settings</button></div></div>
+<section id="settingsPanel" class="settings-panel" hidden>
+<label class="switch-label"><input id="showEnglish" type="checkbox" role="switch" checked><span data-ui="Show answer">Show answer</span></label><div id="readingSettings"></div>
+<div class="speed-setting"><label for="speechRate"><span data-ui="Speed">Speed</span><output id="speedValue" for="speechRate">100%</output></label><input id="speechRate" type="range" min="70" max="100" step="10" value="100"></div>
+<label><span data-ui="Dictionary">Dictionary</span><select id="dictionary"></select></label><label><span data-ui="Interface language">Interface language</span><select id="uiLocale"><option value="en-IN">English</option><option value="ta-IN">தமிழ்</option></select></label>
+</section></header>
+<main id="main" tabindex="-1" class="container">Loading lessons…</main>
+<footer lang="en-IN">Beta · Draft lessons · Progress stays on this device</footer><div class="toast" id="toast" role="status" lang="en-IN" hidden></div>
+</body></html>

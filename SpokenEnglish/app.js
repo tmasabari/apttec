@@ -1,213 +1,238 @@
-import {emptyState,validateState,readState,saveState,rate,dueCards,canonicalTokens,dictionaryUrl,tilesMatch,validateContent,today,selectLocalVoice} from './core.js';
-const $=id=>document.getElementById(id);
-const escapeHtml = value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-let content, ids, state, routeKey='', activeCard=null, selected=[], tiles=[], exercise='', session=null, reviewQueue=[], currentAudio=null, recording=null, recordingStream=null, recordingUrl=null, toastTimer, mediaEpoch=0, playEpoch=0, playback='', mic='idle';
-const sessionRated=()=>session?.rated ?? new Set();
-const main=$('main'), status=$('offlineStatus');
-const notify=(message)=>{const toast=$('toast');toast.textContent=message;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,4200);};
-function persist(next) {try {saveState(localStorage,next);state=next;return true;}catch {notify('Device storage is unavailable. Changes were not saved.');return false;}}
-function cleanupMedia(){stopPlayback();cleanupRecording();}
-function navigate(hash){if(location.hash!==hash)location.hash=hash;else if(routeKey!==hash.slice(1))render();}
-function topicById(id){return content.topics.find(t=>t.id===id);}
-function startSession(id){session={id,rated:new Set(),seen:new Set()};reviewQueue=id==='review'?dueCards(content.topics,state):[];}
-function focusHeading(){const heading=main.querySelector('h1');if(heading){heading.tabIndex=-1;heading.focus();}else main.focus();}
+import {dueCards,today} from './progress.js';
+import {loadCatalog,matchTiles,selectPackVoice,packDictionary} from './packs.js';
+import {emptyV2,readV2,saveV2,validateBackup,pathProgress,pathPrefs,ratePath,setPathPreference,LEGACY_PATH} from './state-v2.js';
+const $=id=>document.getElementById(id),main=$('main'),status=$('offlineStatus');
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tamil={
+'Settings':'அமைப்புகள்','Show answer':'பதிலைக் காட்டு','Speed':'வேகம்','Dictionary':'அகராதி','Interface language':'காட்சி மொழி','Source language':'மூல மொழி','Target language':'இலக்கு மொழி','Choose a topic':'தலைப்புகள்','Practised':'பயிற்சி','Due':'மீள்பயிற்சி','Streak':'தொடர்','Topic':'தலைப்பு','Progress':'முன்னேற்றம்','Practice':'பயிற்சி','Review Due':'மீள்பயிற்சி','Start':'தொடங்கு','Continue':'தொடர்','Topics':'தலைப்புகள்','Review':'மீள்பயிற்சி','Reveal':'காட்டு','Hide':'மறை','Listen':'கேள்','Stop':'நிறுத்து','Record':'பதிவு','Cancel':'ரத்து','My voice':'என் குரல்','Build':'உருவாக்கு','Why this works':'விளக்கம்','Remembered?':'நினைவில் உள்ளதா?','Retry':'மீண்டும்','Got it':'புரிந்தது','Previous':'முந்தையது','Next':'அடுத்து','Summary':'சுருக்கம்','Finish session':'முடி','Check answer':'சரிபார்','Reset':'மீட்டமை','Session complete':'பயிற்சி முடிந்தது','All topics':'தலைப்புகள்','Continue topic':'தொடர்','Next topic':'அடுத்த தலைப்பு','Export progress':'ஏற்றுமதி','Import progress':'இறக்குமதி','Build the sentence':'வாக்கியம் அமை','Retry offline setup':'மீண்டும்'
+};
+let paths,pack,ids,state,prefs,saved,blocked=false,route='',cardNow=null,selected=[],tiles=[],exercise='',session=null,queue=[],audioNow=null,recording=null,micStream=null,micUrl=null,toastTimer,micGen=0,playGen=0,playback='',mic='idle';
+const t=s=>saved?.global.uiLocale==='ta-IN'?(tamil[s]??s):s;
+const locale=x=>`lang="${x.lang}" dir="${x.dir}"`;
+const btn=(id,label,cls='',attrs='')=>`<button id="${id}" class="${cls}" data-ui="${label}" ${attrs}>${t(label)}</button>`;
+const on=(id,fn,event='click')=>$(id)?.addEventListener(event,fn);
+function notify(message){const toast=$('toast');toast.textContent=message;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,4200);}
+function syncState(){state=pathProgress(saved,pack.id);prefs=pathPrefs(saved,pack);}
+function persist(next,restore=false){try{if(blocked&&!restore)throw Error();saveV2(localStorage,next);saved=next;blocked=false;syncState();return true;}catch{notify('Changes were not saved: storage unavailable.');return false;}}
+function choosePath(id){
+const path=paths.find(p=>p.id===id);if(!path)return false;
+if(path!==pack){dispose();pack=path;ids=new Set(path.topics.flatMap(t=>t.cards.map(c=>c.id)));route='';session=null;queue=[];syncState();prefsUI();}
+return true;
+}
+function dispose(){stopPlay();disposeMic();}
+function navigate(hash){const dest='#/'+pack.id+hash;if(location.hash!==dest)location.hash=dest;else render();}
+function findTopic(id){return pack.topics.find(t=>t.id===id);}
+function beginSession(id){session={id,rated:new Set(),seen:new Set()};queue=id==='review'?dueCards(pack.topics,state):[];}
 function render(){
-  if(!content)return;
-  let hash;try{hash=decodeURIComponent(location.hash.slice(1)||'/');}catch{hash='/invalid';}
-  if(hash===routeKey)return;
-  const match=hash.match(/^\/topic\/([a-z0-9-]+)\/(\d+)$/),review=hash.match(/^\/review\/(\d+)$/),summary=hash.match(/^\/summary\/([a-z0-9-]+|review)$/);
-  if(match){const topic=topicById(match[1]);if(!topic||+match[2]>=topic.cards.length){navigate('#/');return;}if(session?.id!==topic.id)startSession(topic.id);}
-  else if(review){if(session?.id!=='review')startSession('review');if(+review[1]>=reviewQueue.length){navigate('#/');return;}}
-  else if(summary){if(session?.id!==summary[1]||!session.seen.size){navigate('#/');return;}}
-  else if(hash!=='/'){
-    if(hash!=='main')navigate('#/');
-    return;
-  }else{session=null;reviewQueue=[];}
-  cleanupMedia();activeCard=null;selected=[];tiles=[];exercise='';routeKey=hash;
-  if(match)renderCard(topicById(match[1]),+match[2],false);
-  else if(review){const pointer=reviewQueue[+review[1]],topic=topicById(pointer.topicId);renderCard(topic,topic.cards.findIndex(c=>c.id===pointer.id),true,+review[1]);}
-  else if(summary)renderSummary(summary[1]);
-  else renderHome();
-  focusHeading();
+let hash;try{hash=decodeURIComponent(location.hash.slice(1)||'/');}catch{hash='/invalid';}
+if(hash==='main')return;
+const scoped=hash.match(/^\/([A-Za-z0-9_-]+--[A-Za-z0-9_-]+)(\/.*)$/);
+if(scoped){if(!choosePath(scoped[1]))return navigate('/');hash=scoped[2];}
+else if(/^\/(topic|review|summary)\//.test(hash))choosePath(LEGACY_PATH);
+if(saved.activePath!==pack.id)persist({...saved,activePath:pack.id});
+if(hash===route)return;
+const m=hash.match(/^\/(topic|review|summary)\/([A-Za-z0-9_-]+)(?:\/(\d+))?$/);
+let topic,index,review=false;
+if(hash==='/'){session=null;queue=[];}
+else if(m?.[1]==='topic'&&m[3]!==undefined){topic=findTopic(m[2]);index=+m[3];if(!topic||!topic.cards[index])return navigate('/');if(session?.id!==topic.id)beginSession(topic.id);}
+else if(m?.[1]==='review'&&m[3]===undefined&&/^\d+$/.test(m[2])){review=true;if(session?.id!=='review')beginSession('review');const p=queue[+m[2]];if(!p)return navigate('/');topic=findTopic(p.topicId);index=topic.cards.findIndex(c=>c.id===p.id);}
+else if(!(m?.[1]==='summary'&&m[3]===undefined&&session?.id===m[2]&&session.seen.size))return navigate('/');
+dispose();cardNow=null;selected=[];tiles=[];exercise='';route=hash;
+if(topic)cardUI(topic,index,review,review?+m[2]:index);else if(hash==='/')homeUI();else summaryUI(m[2]);
+const h=main.querySelector('h1');h.tabIndex=-1;h.focus();
 }
-function renderHome(){
-  const due=dueCards(content.topics,state),completed=Object.keys(state.ratings).filter(id=>ids.has(id)).length;
-  main.innerHTML=`<h1 class="home-title">Choose a topic <span class="fine" lang="ta">· தலைப்புகள்</span></h1>
-  <p class="fine" id="betaNotice">Beta: draft lessons, not yet human-reviewed. Audio uses device voices when available.</p>
-  <section class="stats" aria-label="Learning progress">${[[completed+'/150','Practised','பயிற்சி'],[due.length,'Due','மீள்பயிற்சி'],[state.streak,'Streak','தொடர்']].map(([value,label,ta])=>`<div class="stat"><b>${value}</b><span>${label} · <span lang="ta">${ta}</span></span></div>`).join('')}</section>
-  <div class="toolbar"><span class="fine">Try 5–8 cards</span><button id="reviewBtn" class="button primary" ${due.length?'':'disabled'}>Review Due (${due.length})</button></div>
-  <div class="panel"><table class="topic-table"><thead><tr><th>Topic / <span lang="ta">தலைப்பு</span></th><th>Progress</th><th>Practice</th></tr></thead><tbody>${content.topics.map(topic=>{const done=topic.cards.filter(c=>state.ratings[c.id]).length;return `<tr><td class="topic-title">${escapeHtml(topic.titleEn)}<small lang="ta">${escapeHtml(topic.titleTa)}</small></td><td class="fine">${done}/15<br>${due.filter(x=>x.topicId===topic.id).length} due</td><td><button class="button small" data-topic="${escapeHtml(topic.id)}" aria-label="Practise ${escapeHtml(topic.titleEn)}">${done?'Continue':'Start'} →</button></td></tr>`;}).join('')}</tbody></table></div>
-  <section class="backup"><button class="button small" id="exportBtn">↓ Export progress</button><button class="button small" id="importBtn">↑ Import progress</button><input id="fileImport" type="file" accept="application/json,.json" hidden><span class="fine">Back up before clearing browser data.</span></section>`;
-  $('reviewBtn').addEventListener('click',()=>{startSession('review');navigate('#/review/0');});
-  main.querySelectorAll('[data-topic]').forEach(btn=>btn.addEventListener('click',()=>{const topic=topicById(btn.dataset.topic);let index=topic.cards.findIndex(c=>!state.ratings[c.id]);if(index<0)index=0;startSession(topic.id);navigate(`#/topic/${topic.id}/${index}`);}));
-  $('exportBtn').addEventListener('click',exportProgress);$('importBtn').addEventListener('click',()=>$('fileImport').click());$('fileImport').addEventListener('change',importProgress);
+function homeUI(){
+const due=dueCards(pack.topics,state),done=Object.keys(state.ratings).filter(id=>ids.has(id)).length;
+main.innerHTML=`<h1>${t('Choose a topic')}</h1><div class="path-select"><label>${t('Source language')}<select id="sourceLang"></select></label><label>${t('Target language')}<select id="targetLang"></select></label></div>
+<p class="fine" id="betaNotice" lang="en-IN">Beta: draft lessons, not yet human-reviewed. Audio uses device voices when available.</p>
+<section class="stats">${[[done+'/'+ids.size,'Practised'],[due.length,'Due'],[state.streak,'Streak']].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${t(l)}</span></div>`).join('')}</section>
+<div class="toolbar"><span class="fine">5–8 cards</span><button id="reviewBtn" class="primary" ${due.length?'':'disabled'}>${t('Review Due')} (${due.length})</button></div>
+<div class="panel"><table class="topic-table"><thead><tr>${['Topic','Progress','Practice'].map(x=>`<th>${t(x)}</th>`).join('')}</tr></thead><tbody>${pack.topics.map(topic=>{const n=topic.cards.filter(c=>state.ratings[c.id]).length;return `<tr><td class="topic-title"><span ${locale(pack.target)}>${esc(topic.title)}</span><small ${locale(pack.source)}>${esc(topic.sourceTitle)}</small></td><td class="fine">${n}/${topic.cards.length}<br>${due.filter(x=>x.topicId===topic.id).length} ${t('Due')}</td><td><button class="small" data-topic="${topic.id}" aria-label="${esc(t(n?'Continue':'Start')+' '+topic.title)}">${t(n?'Continue':'Start')} →</button></td></tr>`;}).join('')}</tbody></table></div>
+<section class="backup">${btn('exportBtn','Export progress','small')}${btn('importBtn','Import progress','small')}<input id="fileImport" type="file" accept="application/json,.json" hidden></section>`;
+const source=$('sourceLang'),target=$('targetLang');
+const options=(el,values,chosen)=>el.replaceChildren(...values.map(([id,label])=>new Option(label,id,id===chosen,id===chosen)));
+options(source,[...new Map(paths.map(p=>[p.source.lang,p.source.label]))],pack.source.lang);
+const update=()=>options(target,paths.filter(p=>p.source.lang===source.value).map(p=>[p.id,p.target.label]),pack.id);
+const select=()=>{if(choosePath(target.value)){persist({...saved,activePath:pack.id});navigate('/');}};
+update();source.onchange=()=>{update();select();};target.onchange=select;
+on('reviewBtn',()=>{beginSession('review');navigate('/review/0');});
+main.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>enterTopic(b.dataset.topic));
+on('exportBtn',exportProgress);on('importBtn',()=>$('fileImport').click());on('fileImport',importProgress,'change');
 }
-function renderCard(topic,index,isReview,reviewIndex=0){
-  const card=topic.cards[index],total=isReview?reviewQueue.length:topic.cards.length,position=isReview?reviewIndex:index;
-  if(activeCard?.id!==card.id){activeCard=card;tiles=shuffle(canonicalTokens(card.en).map((value,i)=>({value,id:i})));selected=[];exercise='';}
-  session.seen.add(card.id);const wasRated=sessionRated().has(card.id);
-  main.innerHTML=`<article class="lesson"><div class="lesson-toolbar"><button class="button small linkish" id="homeBtn">← Topics</button><h1 class="lesson-label">${isReview?'Review':escapeHtml(topic.titleEn)} · ${position+1}/${total}</h1></div>
-  <div class="progress" role="progressbar" aria-label="Card progress" aria-valuenow="${position+1}" aria-valuemin="0" aria-valuemax="${total}"><div style="width:${((position+1)/total)*100}%"></div></div>
-  <section class="cue"><div class="context" lang="ta">${escapeHtml(card.situationTa)}</div><div class="tamil" lang="ta">${escapeHtml(card.ta)}</div>${card.tanglish?`<p id="translit" class="translit" lang="ta-Latn" ${state.prefs.tanglish?'':'hidden'}>${escapeHtml(card.tanglish)}</p>`:''}</section>
-  <section class="answer"><div class="answer-head"><span>English</span><button class="button small linkish" id="answerBtn" aria-expanded="false" aria-controls="answerWords">Reveal</button></div><div id="answerWords" class="answer-words" hidden></div><p id="lookupHint" class="fine lookup-hint" hidden></p></section>
-  <div class="activities" role="group" aria-label="Practice activities"><button class="activity primary" id="listenBtn" aria-pressed="false">♫ Listen</button><button class="activity" id="recordBtn" aria-pressed="false">◉ Record</button><button class="activity" id="buildBtn" data-ex="build" aria-pressed="false">▦ Build</button></div>
-  <button class="button my-voice" id="playUser" aria-pressed="false" hidden>▶ My voice</button><div class="fine audio-msg" id="audioMsg" role="status"></div>
-  <section id="exercisePanel"></section>
-  <details class="grammar" id="grammar"><summary>💡 Why this works · <span lang="ta">ஏன் இப்படிச் சொல்கிறோம்?</span></summary><p lang="ta">${escapeHtml(card.nudgeTa)}</p></details>
-  ${topic.id==='health'?'<p class="fine">Language practice only, not medical advice. <span lang="ta">மொழிப் பயிற்சி மட்டுமே; மருத்துவ ஆலோசனை அல்ல.</span></p>':''}<section class="assessment"><p>Remembered? <span lang="ta">· நினைவில் உள்ளதா?</span></p><div class="button-row"><button class="button danger" id="retryBtn" ${wasRated?'disabled':''}>↻ Retry</button><button class="button success" id="gotBtn" ${wasRated?'disabled':''}>✓ Got it</button></div><div id="ratingNote" class="fine" role="status">${wasRated?'Rated in this session · Use Next.':'Set the next review date.'}</div></section>
-  <nav class="bottom-nav" aria-label="Card navigation"><button class="button" id="prevBtn" ${position===0?'disabled':''}>← Previous</button><button class="button" id="nextBtn">${position===total-1?'Summary →':'Next →'}</button></nav><button class="button small finish" id="finishBtn">Finish session</button></article>`;
-  $('homeBtn').addEventListener('click',()=>navigate('#/'));
-  revealAnswer(card,state.prefs.showEnglish);syncMediaControls();
-  $('answerBtn').addEventListener('click',()=>revealAnswer(card,$('answerBtn').getAttribute('aria-expanded')==='false'));
-  $('grammar').addEventListener('toggle',()=>{if($('grammar')?.open&&activeCard===card)revealAnswer(card,true);});
-  $('listenBtn').addEventListener('click',()=>playback==='target'?stopPlayback():playTarget(card,state.prefs.speechRate));
-  $('recordBtn').addEventListener('click',()=>mic==='recording'?stopRecording():mic==='pending'?cancelRecording():startRecording());
-  $('playUser').addEventListener('click',()=>playback==='user'?stopPlayback():playUserVoice());
-  $('buildBtn').addEventListener('click',()=>{exercise=exercise?'':'build';renderExercise(card);});
-  $('retryBtn').addEventListener('click',()=>assess(card,false));$('gotBtn').addEventListener('click',()=>assess(card,true));
-  $('prevBtn').addEventListener('click',()=>navigate(isReview?`#/review/${position-1}`:`#/topic/${topic.id}/${index-1}`));
-  $('finishBtn').addEventListener('click',()=>navigate(`#/summary/${isReview?'review':topic.id}`));
-  $('nextBtn').addEventListener('click',()=>navigate(position===total-1?`#/summary/${isReview?'review':topic.id}`:isReview?`#/review/${position+1}`:`#/topic/${topic.id}/${index+1}`));
+function enterTopic(id){const topic=findTopic(id);beginSession(id);navigate('/topic/'+id+'/'+Math.max(0,topic.cards.findIndex(c=>!state.ratings[c.id])));}
+function cardUI(topic,index,review,pos){
+const card=cardNow=topic.cards[index],total=review?queue.length:topic.cards.length,base=review?'/review/':'/topic/'+topic.id+'/',end='/summary/'+(review?'review':topic.id),rated=session.rated.has(card.id);
+resetTiles(card);session.seen.add(card.id);
+main.innerHTML=`<article class="lesson"><div class="lesson-toolbar">${btn('homeBtn','Topics','linkish')}<h1 class="lesson-label">${review?t('Review'):`<span ${locale(pack.target)}>${esc(topic.title)}</span>`} · ${pos+1}/${total}</h1></div>
+<div class="progress" role="progressbar" aria-label="Progress" aria-valuenow="${pos+1}" aria-valuemax="${total}"><div style="width:${(pos+1)/total*100}%"></div></div>
+<section class="cue" ${locale(pack.source)}><div class="context">${esc(card.source.situation)}</div><div class="tamil">${esc(card.source.cue)}</div>${readings(card.source.readings,pack.sourceTracks,'source')}</section>
+<section class="answer"><div class="answer-head"><span lang="en-IN">${esc(pack.target.label)}</span>${btn('answerBtn','Reveal','linkish','aria-expanded="false" aria-controls="answerWords"')}</div><div id="answerWords" class="answer-words" ${locale(pack.target)} hidden></div><div id="targetReadings" hidden></div><p id="lookupHint" class="fine" lang="en-IN" hidden></p></section>
+<div class="activities">${btn('listenBtn','Listen','activity primary','aria-pressed="false"')}${btn('recordBtn','Record','activity','aria-pressed="false"')}${btn('buildBtn','Build','activity','data-ex="build" aria-pressed="false"')}</div>
+${btn('playUser','My voice','my-voice','aria-pressed="false" hidden')}<div id="audioMsg" class="fine audio-msg" role="status" lang="en-IN"></div><section id="exercisePanel"></section>
+<details class="grammar" id="grammar" ${card.source.nudge?'':'hidden'}><summary data-ui="Why this works">${t('Why this works')}</summary><p ${locale(pack.source)}>${esc(card.source.nudge??'')}</p></details>
+${topic.id==='health'?'<p lang="en-IN" class="fine">Language practice, not medical advice.</p>':''}<section class="assessment"><p data-ui="Remembered?">${t('Remembered?')}</p><div class="button-row">${btn('retryBtn','Retry','danger',rated?'disabled':'')}${btn('gotBtn','Got it','success',rated?'disabled':'')}</div><div id="ratingNote" class="fine" role="status" lang="en-IN">${rated?'Rated in this session.':'Set review date.'}</div></section>
+<nav class="bottom-nav">${btn('prevBtn','Previous','',pos===0?'disabled':'')}${btn('nextBtn',pos===total-1?'Summary':'Next')}</nav>${btn('finishBtn','Finish session','small finish')}</article>`;
+reveal(card,prefs.showAnswer);mediaUI();
+on('homeBtn',()=>navigate('/'));on('answerBtn',()=>reveal(card,$('answerWords').hidden));
+on('grammar',()=>{if($('grammar')?.open&&cardNow===card)reveal(card,true);},'toggle');
+on('listenBtn',()=>playback==='target'?stopPlay():playTarget(card,prefs.speechRate));
+on('recordBtn',()=>mic==='recording'?stopMic():mic==='pending'?cancelMic():startMic());
+on('playUser',()=>playback==='user'?stopPlay():playUserVoice());
+on('buildBtn',()=>{exercise=exercise?'':'build';buildUI(card);});
+on('retryBtn',()=>assess(card,false));on('gotBtn',()=>assess(card,true));
+on('prevBtn',()=>navigate(base+(pos-1)));on('nextBtn',()=>navigate(pos===total-1?end:base+(pos+1)));on('finishBtn',()=>navigate(end));
 }
-function revealAnswer(card,revealed=true){
-  const btn=$('answerBtn'),words=$('answerWords'),hint=$('lookupHint');if(!btn)return;
-  btn.setAttribute('aria-expanded',String(revealed));btn.textContent=revealed?'Hide':'Reveal';
-  words.hidden=hint.hidden=!revealed;if(!revealed){words.textContent='';return;}
-  const provider=state.prefs.dictionary,name=provider==='google'?'Google':'Cambridge';
-  words.innerHTML=canonicalTokens(card.en).map(word=>{const url=dictionaryUrl(word,provider);return url?`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Look up ${escapeHtml(word)} in ${name} (new tab)">${escapeHtml(word)}</a>`:escapeHtml(word);}).join(' ');
-  hint.textContent=`Tap a word for ${name} lookup ↗ (online)`;
+function readings(values,tracks,side){return tracks.filter(t=>values?.[t.id]).map(t=>`<p class="translit" data-reading="${side}-${t.id}" lang="${t.lang}" dir="auto" ${prefs.readings[side+'-'+t.id]?'':'hidden'}>${esc(values[t.id])}</p>`).join('');}
+function reveal(card,show){
+const words=$('answerWords'),track=$('targetReadings'),hint=$('lookupHint'),button=$('answerBtn');
+button.setAttribute('aria-expanded',String(show));button.textContent=t(show?'Hide':'Reveal');words.hidden=track.hidden=hint.hidden=!show;
+if(!show){words.textContent=track.textContent='';return;}
+const provider=prefs.dictionary,name=provider==='google'?'Google':'Cambridge';
+words.innerHTML=card.segments.map(s=>{if(typeof s==='string')return esc(s);const url=packDictionary(s.lookup===undefined?(s.tile??s.text):s.lookup,provider,pack.target);return url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(s.text)}</a>`:esc(s.text);}).join('');
+track.innerHTML=readings(card.readings,pack.target.readingTracks,'target');hint.textContent='Tap a word for '+name+' lookup (online)';
 }
-function renderExercise(card){
-  $('buildBtn').setAttribute('aria-pressed',String(exercise==='build'));
-  const panel=$('exercisePanel');if(!exercise){panel.innerHTML='';revealAnswer(card,state.prefs.showEnglish);return;}
-  $('grammar').open=false;revealAnswer(card,false);
-  panel.innerHTML=`<div class="exercise"><h3>Build the English sentence</h3><p>Tap words to assemble or remove them.</p><div class="tiles-target" id="chosenWords" aria-label="Selected words"></div><div class="tile-bank" id="tileBank" aria-label="Available words"></div><div class="exercise-actions"><button class="button primary" id="checkTiles">Check answer</button><button class="button" id="resetTiles">Reset</button></div><div id="tileFeedback" role="status"></div></div>`;drawTiles(card);
-  $('checkTiles').addEventListener('click',()=>{const passed=tilesMatch(selected.map(x=>x.value),card);const msg=$('tileFeedback');msg.className='note '+(passed?'ok':'err');msg.textContent=passed?'✓ Correct! Well done.':'Not quite. Try again, or reveal the answer above.';if(passed)revealAnswer(card,true);});
-  $('resetTiles').addEventListener('click',()=>{selected=[];tiles=shuffle(canonicalTokens(card.en).map((value,id)=>({value,id})));drawTiles(card);$('tileFeedback').textContent='';$('tileFeedback').className='';});
+function resetTiles(card){selected=[];tiles=card.tokens.map((value,id)=>({value,id}));for(let i=tiles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tiles[i],tiles[j]]=[tiles[j],tiles[i]];}}
+function buildUI(card){
+$('buildBtn').setAttribute('aria-pressed',String(!!exercise));const panel=$('exercisePanel');
+if(!exercise){panel.innerHTML='';reveal(card,prefs.showAnswer);return;}
+$('grammar').open=false;reveal(card,false);
+panel.innerHTML=`<div class="exercise"><h3 data-ui="Build the sentence">${t('Build the sentence')}</h3><div id="chosenWords" class="tiles-target" aria-label="Selected words" ${locale(pack.target)}></div><div id="tileBank" class="tile-bank" aria-label="Available words" ${locale(pack.target)}></div><div class="exercise-actions">${btn('checkTiles','Check answer','primary')}${btn('resetTiles','Reset')}</div><div id="tileFeedback" role="status" lang="en-IN"></div></div>`;
+drawTiles();on('resetTiles',()=>{resetTiles(card);drawTiles();});
+on('checkTiles',()=>{const ok=matchTiles(selected.map(x=>x.value),card,pack.target.match),msg=$('tileFeedback');msg.className='note '+(ok?'ok':'err');msg.textContent=ok?'Correct! Well done.':'Not quite. Try again.';if(ok)reveal(card,true);});
 }
-function drawTiles(card){const chosen=$('chosenWords'),bank=$('tileBank');if(!chosen||!bank)return;
-  chosen.innerHTML=selected.length?selected.map(x=>`<button class="tile selected" data-selected="${x.id}" aria-label="Remove ${escapeHtml(x.value)}">${escapeHtml(x.value)}</button>`).join(''):'<span class="fine">Your sentence appears here…</span>';
-  bank.innerHTML=tiles.map(x=>`<button class="tile" data-tile="${x.id}" aria-label="Add ${escapeHtml(x.value)}">${escapeHtml(x.value)}</button>`).join('');
-  bank.querySelectorAll('[data-tile]').forEach(b=>b.addEventListener('click',()=>{const i=tiles.findIndex(x=>x.id===+b.dataset.tile);if(i>=0)selected.push(tiles.splice(i,1)[0]);$('tileFeedback').textContent='';$('tileFeedback').className='';drawTiles(card);chosen.querySelector(`[data-selected="${b.dataset.tile}"]`)?.focus();}));
-  chosen.querySelectorAll('[data-selected]').forEach(b=>b.addEventListener('click',()=>{const i=selected.findIndex(x=>x.id===+b.dataset.selected);if(i>=0)tiles.push(selected.splice(i,1)[0]);$('tileFeedback').textContent='';$('tileFeedback').className='';drawTiles(card);bank.querySelector(`[data-tile="${b.dataset.selected}"]`)?.focus();}));
-  if($('checkTiles'))$('checkTiles').disabled=selected.length===0;
+function drawTiles(){
+const draw=(id,items,other,attr,otherAttr)=>{
+const el=$(id);el.innerHTML=items.map(x=>`<button class="tile ${attr==='selected'?'selected':''}" data-${attr}="${x.id}" aria-label="${attr==='selected'?'Remove':'Add'} ${esc(x.value)}">${esc(x.value)}</button>`).join('');
+for(const b of el.children)b.onclick=()=>{const i=items.findIndex(x=>x.id===+b.dataset[attr]);other.push(items.splice(i,1)[0]);drawTiles();main.querySelector(`[data-${otherAttr}="${b.dataset[attr]}"]`)?.focus();};
+};
+draw('chosenWords',selected,tiles,'selected','tile');draw('tileBank',tiles,selected,'tile','selected');$('tileFeedback').textContent='';$('checkTiles').disabled=!selected.length;
 }
-function shuffle(xs){const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function assess(card,pass){if(sessionRated().has(card.id))return;
-  const next=rate(state,card.id,pass);if(!persist(next))return;
-  sessionRated().add(card.id);$('retryBtn').disabled=true;$('gotBtn').disabled=true;$('ratingNote').textContent=`Saved · Box ${next.ratings[card.id].box} · Next review: ${next.ratings[card.id].due}`;$('nextBtn').focus();notify('Progress saved on this device.');
+function assess(card,pass){
+if(session.rated.has(card.id)||!persist(ratePath(saved,pack.id,card.id,pass)))return;
+session.rated.add(card.id);$('retryBtn').disabled=$('gotBtn').disabled=true;const r=state.ratings[card.id];$('ratingNote').textContent=`Saved · Box ${r.box} · Next review: ${r.due}`;$('nextBtn').focus();
 }
-function mediaMessage(text){const msg=$('audioMsg');if(msg)msg.textContent=text;}
-function syncMediaControls(){
-  const listen=$('listenBtn'),record=$('recordBtn'),user=$('playUser'),build=$('buildBtn');if(!listen)return;
-  const busy=mic!=='idle',target=playback==='target',own=playback==='user';
-  listen.disabled=build.disabled=busy;listen.textContent=target?'■ Stop':'♫ Listen';listen.setAttribute('aria-pressed',String(target));listen.setAttribute('aria-label',target?'Stop listening':'Listen');
-  record.setAttribute('aria-disabled',String(mic==='stopping'));record.textContent=mic==='pending'?'Cancel':mic==='recording'?'■ Stop':mic==='stopping'?'Stopping…':'◉ Record';record.setAttribute('aria-label',mic==='recording'?'Stop recording':mic==='pending'?'Cancel recording':mic==='stopping'?'Stopping recording':'Record');record.setAttribute('aria-pressed',String(mic!=='idle'));
-  user.hidden=!recordingUrl;user.disabled=busy;user.textContent=own?'■ Stop my voice':'▶ My voice';user.setAttribute('aria-pressed',String(own));
+function summaryUI(id){
+const topic=findTopic(id),next=topic&&pack.topics[pack.topics.indexOf(topic)+1];
+main.innerHTML=`<section class="summary-card"><h1 data-ui="Session complete">${t('Session complete')}</h1><p lang="en-IN">Rated <strong>${session.rated.size} of ${session.seen.size}</strong> cards visited.</p><div class="button-row">${btn('summaryHome','All topics')}${topic?btn('summaryContinue','Continue topic'):''}${next?`<button id="summaryNext" class="primary">${t('Next topic')}: <span ${locale(pack.target)}>${esc(next.title)}</span></button>`:''}</div></section>`;
+on('summaryHome',()=>navigate('/'));on('summaryContinue',()=>enterTopic(id));on('summaryNext',()=>enterTopic(next.id));
 }
-function stopPlayback(){playEpoch++;playback='';currentAudio?.pause();currentAudio=null;try{window.speechSynthesis?.cancel();}catch{}syncMediaControls();mediaMessage('');}
-function beginPlayback(kind){stopPlayback();playback=kind;syncMediaControls();return playEpoch;}
-function finishPlayback(epoch,message=''){if(epoch!==playEpoch)return;playEpoch++;playback='';currentAudio=null;syncMediaControls();mediaMessage(message);}
+function msg(text){const msg=$('audioMsg');if(msg)msg.textContent=text;}
+function mediaUI(){
+if(!$('listenBtn'))return;
+const busy=mic!=='idle',playing=playback==='target',own=playback==='user';
+const control=(id,label,aria,pressed,disabled)=>{const b=$(id);b.textContent=t(label);b.setAttribute('aria-label',aria);b.setAttribute('aria-pressed',String(pressed));b.disabled=disabled;};
+control('listenBtn',playing?'Stop':'Listen',playing?'Stop listening':'Listen',playing,busy);
+control('recordBtn',mic==='pending'?'Cancel':mic==='idle'?'Record':mic==='stopping'?'Stopping…':'Stop',({pending:'Cancel recording',idle:'Record',stopping:'Stopping recording',recording:'Stop recording'})[mic],busy,false);
+$('recordBtn').setAttribute('aria-disabled',String(mic==='stopping'));$('buildBtn').disabled=busy;
+control('playUser',own?'Stop':'My voice',own?'Stop my voice':'My voice',own,busy);$('playUser').hidden=!micUrl;
+}
+function stopPlay(){playGen++;playback='';audioNow?.pause();audioNow=null;try{window.speechSynthesis?.cancel();}catch{}mediaUI();msg('');}
+function beginPlay(kind){stopPlay();playback=kind;mediaUI();return playGen;}
+function endPlay(epoch,message=''){if(epoch!==playGen)return;playGen++;playback='';audioNow=null;mediaUI();msg(message);}
 async function waitForVoice(epoch){
-  const deadline=performance.now()+2500;
-  while(epoch===playEpoch){
-    const voice=selectLocalVoice(speechSynthesis.getVoices());
-    if(voice||performance.now()>=deadline)return voice;
-    await delay(100);
-  }
+const deadline=performance.now()+2500;
+while(epoch===playGen){
+const voice=selectPackVoice(speechSynthesis.getVoices(),pack.target);
+if(voice||performance.now()>=deadline)return voice;
+await delay(100);
+}
 }
 async function speakTarget(card,rate,epoch){
-  if(epoch!==playEpoch)return;
-  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){finishPlayback(epoch,'Browser speech not supported.');return;}
-  const failed='Device speech playback failed. Try again.';
-  try{
-    mediaMessage('Finding local English voice…');
-    const voice=await waitForVoice(epoch);if(epoch!==playEpoch)return;
-    if(!voice){finishPlayback(epoch,'No local English voice available to browser. Check device TTS.');return;}
-    const u=new SpeechSynthesisUtterance(card.en);u.voice=voice;u.lang=voice.lang.replaceAll('_','-');u.rate=rate;
-    u.onend=()=>finishPlayback(epoch);u.onerror=()=>finishPlayback(epoch,failed);
-    mediaMessage(`Using device voice (${u.lang}).`);speechSynthesis.speak(u);
-  }catch{finishPlayback(epoch,failed);}
+if(epoch!==playGen)return;
+if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){endPlay(epoch,'Browser speech not supported.');return;}
+const failed='Device speech playback failed. Try again.';
+try{
+msg(`Finding local ${pack.target.label} voice…`);
+const voice=await waitForVoice(epoch);if(epoch!==playGen)return;
+if(!voice){endPlay(epoch,`No local ${pack.target.label} voice available.`);return;}
+const u=new SpeechSynthesisUtterance(card.answer);u.voice=voice;u.lang=voice.lang.replaceAll('_','-');u.rate=rate;
+u.onend=()=>endPlay(epoch);u.onerror=()=>endPlay(epoch,failed);
+msg(`Using device voice (${u.lang}).`);speechSynthesis.speak(u);
+}catch{endPlay(epoch,failed);}
+}
+async function playAudio(src,rate,epoch,fallback){
+const audio=audioNow=new Audio(src);audio.playbackRate=rate;
+const fail=()=>{if(epoch!==playGen||audioNow!==audio)return;audio.onended=audio.onerror=null;audio.pause();audioNow=null;fallback();};
+audio.onended=()=>endPlay(epoch);audio.onerror=fail;
+try{await audio.play();if(epoch!==playGen)audio.pause();}catch{fail();}
 }
 async function playTarget(card,rate){
-  if(mic!=='idle')return;const epoch=beginPlayback('target');mediaMessage('Playing target…');
-  if(card.audio){const audio=new Audio(new URL(card.audio,document.baseURI).href);audio.playbackRate=rate;currentAudio=audio;audio.onended=()=>finishPlayback(epoch);
-    try{await audio.play();if(epoch!==playEpoch){audio.pause();return;}audio.onerror=()=>{if(epoch===playEpoch){audio.onended=audio.onerror=null;audio.pause();currentAudio=null;speakTarget(card,rate,epoch);}};return;}catch{if(epoch!==playEpoch)return;currentAudio=null;}
-  }
-  await speakTarget(card,rate,epoch);
+if(mic!=='idle')return;const epoch=beginPlay('target');msg('Playing target…');
+if(card.audio)return playAudio(new URL(card.audio.path,document.baseURI).href,rate,epoch,()=>speakTarget(card,rate,epoch));
+await speakTarget(card,rate,epoch);
 }
-async function playUserVoice(){
-  if(!recordingUrl||mic!=='idle')return;const epoch=beginPlayback('user'),audio=new Audio(recordingUrl);currentAudio=audio;audio.onended=()=>finishPlayback(epoch);audio.onerror=()=>finishPlayback(epoch,'Recording playback unavailable.');
-  try{await audio.play();if(epoch!==playEpoch)audio.pause();}catch{finishPlayback(epoch,'Recording playback unavailable.');}
+function playUserVoice(){
+if(!micUrl||mic!=='idle')return;const epoch=beginPlay('user');return playAudio(micUrl,1,epoch,()=>endPlay(epoch,'Playback unavailable.'));
 }
-async function startRecording(){
-  if(mic!=='idle')return;
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){mediaMessage('Recording is not supported. Continue with Listen and Build.');return;}
-  stopPlayback();cleanupRecording();const epoch=mediaEpoch;let stream;
-  mic='pending';syncMediaControls();mediaMessage('Waiting for microphone permission…');
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(epoch!==mediaEpoch){stream.getTracks().forEach(t=>t.stop());return;}
-    const type=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported(x));
-    recordingStream=stream;const parts=[],recorder=new MediaRecorder(stream,type?{mimeType:type}:undefined);recording=recorder;
-    recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};
-    recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(epoch!==mediaEpoch)return;recordingStream=null;recording=null;mic='idle';if(parts.length){recordingUrl=URL.createObjectURL(new Blob(parts,{type:recorder.mimeType||'audio/webm'}));mediaMessage('Recording ready. Compare with target.');}else mediaMessage('No audio captured. Try again.');syncMediaControls();};
-    recorder.onerror=()=>{if(epoch===mediaEpoch){cleanupRecording();mediaMessage('Recording failed. Try again.');}};
-    recorder.start();mic='recording';syncMediaControls();mediaMessage('Recording… Speak now.');
-  }catch{stream?.getTracks().forEach(t=>t.stop());if(epoch===mediaEpoch){cleanupRecording();mediaMessage('Microphone permission unavailable. You can still Listen and Build.');}}
+async function startMic(){
+if(mic!=='idle')return;
+if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){msg('Recording not supported.');return;}
+stopPlay();disposeMic();const epoch=micGen;let stream;
+mic='pending';mediaUI();msg('Waiting for microphone permission…');
+try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(epoch!==micGen){stream.getTracks().forEach(t=>t.stop());return;}
+const type=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported(x));
+micStream=stream;const parts=[],recorder=new MediaRecorder(stream,type?{mimeType:type}:undefined);recording=recorder;
+recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};
+recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(epoch!==micGen)return;micStream=null;recording=null;mic='idle';if(parts.length){micUrl=URL.createObjectURL(new Blob(parts,{type:recorder.mimeType||'audio/webm'}));msg('Recording ready.');}else msg('No audio captured.');mediaUI();};
+recorder.onerror=()=>{if(epoch===micGen){disposeMic();msg('Recording failed.');}};
+recorder.start();mic='recording';mediaUI();msg('Recording… Speak now.');
+}catch{stream?.getTracks().forEach(t=>t.stop());if(epoch===micGen){disposeMic();msg('Microphone permission unavailable.');}}
 }
-function stopRecording(){if(mic==='recording'&&recording?.state==='recording'){mic='stopping';syncMediaControls();recording.stop();}}
-function cancelRecording(){cleanupRecording();mediaMessage('Recording cancelled.');}
-function cleanupRecording(){mediaEpoch++;if(recording){recording.onstop=null;recording.ondataavailable=null;recording.onerror=null;if(recording.state!=='inactive')recording.stop();}recording=null;recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;if(recordingUrl)URL.revokeObjectURL(recordingUrl);recordingUrl=null;mic='idle';syncMediaControls();}
-function renderSummary(id){const review=id==='review',topic=topicById(id),done=session.rated.size,total=session.seen.size;
-  const next=review?null:content.topics[content.topics.indexOf(topic)+1];
-  main.innerHTML=`<section class="summary-card"><h1>Session complete <span lang="ta">பயிற்சி முடிந்தது</span></h1><p>You have rated <strong>${done} of ${total}</strong> cards visited in this session.</p><div class="button-row"><button class="button" id="summaryHome">⌂ All topics</button>${review?'':`<button class="button" id="summaryContinue">Continue topic</button>`}${next?`<button class="button primary" id="summaryNext">Next topic: ${escapeHtml(next.titleEn)} →</button>`:''}</div></section>`;
-  $('summaryHome').addEventListener('click',()=>navigate('#/'));
-  $('summaryContinue')?.addEventListener('click',()=>{let index=topic.cards.findIndex(c=>!state.ratings[c.id]);if(index<0)index=0;startSession(id);navigate(`#/topic/${id}/${index}`);});
-  $('summaryNext')?.addEventListener('click',()=>{startSession(next.id);navigate(`#/topic/${next.id}/0`);});
-}
-function exportProgress(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`spoken-english-progress-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
-async function importProgress(ev){const file=ev.target.files?.[0];ev.target.value='';if(!file)return;if(file.size>100000){notify('Backup too large.');return;}
-  try {const proposed=validateState(JSON.parse(await file.text()),ids,{allowUnknown:true});const obsolete=Object.keys(proposed.ratings).filter(id=>!ids.has(id)).length;if(!confirm('Replace all current learning progress with this backup?'+(obsolete?` ${obsolete} rating(s) for unavailable cards will be retained in your backup but not shown.`:'')))return;if(!persist(proposed))return;session=null;reviewQueue=[];syncPrefs();notify('Backup restored successfully.');renderHome();focusHeading();}catch(e){notify(`Import rejected: ${e.message}`);}}
+function stopMic(){if(mic==='recording'&&recording?.state==='recording'){mic='stopping';mediaUI();recording.stop();}}
+function cancelMic(){disposeMic();msg('Recording cancelled.');}
+function disposeMic(){micGen++;if(recording){recording.onstop=null;recording.ondataavailable=null;recording.onerror=null;if(recording.state!=='inactive')recording.stop();}recording=null;micStream?.getTracks().forEach(t=>t.stop());micStream=null;if(micUrl)URL.revokeObjectURL(micUrl);micUrl=null;mic='idle';mediaUI();}
+function exportProgress(){const blob=new Blob([JSON.stringify(saved,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`spoken-languages-progress-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+async function importProgress(ev){const file=ev.target.files?.[0];ev.target.value='';if(!file)return;if(file.size>1000000){notify('Backup too large.');return;}
+try{const proposed=validateBackup(JSON.parse(await file.text()));if(!confirm('Replace all progress with this backup? Unavailable records are retained.'))return;if(!persist(proposed,true))return;choosePath(proposed.activePath)||choosePath(LEGACY_PATH);session=null;queue=[];prefsUI();notify('Backup restored successfully.');route='';navigate('/');}catch(e){notify(`Import rejected: ${e.message}`);}}
 const retryOffline=$('retryOffline');
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function withTimeout(promise,ms){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Timeout')),ms);})]).finally(()=>clearTimeout(timer));}
-let checkingOffline=false;
+let checking=false;
 async function setupOffline(retry=false){
-  if(checkingOffline)return;checkingOffline=true;retryOffline.hidden=true;status.textContent='Checking offline…';status.classList.remove('ready');
-  if(!('serviceWorker' in navigator)||!window.isSecureContext){status.textContent='Offline unavailable';checkingOffline=false;return;}
-  try {
-    const registration=await withTimeout(navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}),8000);
-    if(retry)await withTimeout(registration.update(),8000).catch(()=>{});
-      await withTimeout(navigator.serviceWorker.ready,12000);
-    for(let i=0;!navigator.serviceWorker.controller&&i<30;i++)await delay(100);
-    const controller=navigator.serviceWorker.controller;if(!controller)throw new Error('Not controlled');
-    const channel=new MessageChannel();let ok;
-    try{const result=new Promise(resolve=>{channel.port1.onmessage=e=>resolve(Boolean(e.data?.ready));});controller.postMessage({type:retry?'RETRY_CACHE':'CACHE_STATUS'},[channel.port2]);ok=await withTimeout(result,12000);}finally{channel.port1.close();}
-    status.textContent=ok?'● Offline ready':'Offline incomplete';status.classList.toggle('ready',ok);retryOffline.hidden=ok;
-  }catch{status.textContent='Offline setup incomplete';retryOffline.hidden=false;}finally{checkingOffline=false;}
+if(checking)return;checking=true;retryOffline.hidden=true;status.textContent='Checking offline…';status.classList.remove('ready');
+try{
+if(!navigator.serviceWorker||!isSecureContext)throw Error();
+const reg=await withTimeout(navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}),8000);
+if(retry)await withTimeout(reg.update(),8000).catch(()=>{});
+await withTimeout(navigator.serviceWorker.ready,12000);
+for(let i=0;!navigator.serviceWorker.controller&&i<30;i++)await delay(100);
+const worker=navigator.serviceWorker.controller;if(!worker)throw Error();
+const c=new MessageChannel();let ok;
+try{const result=new Promise(resolve=>c.port1.onmessage=e=>resolve(e.data?.ready));worker.postMessage({type:retry?'RETRY_CACHE':'CACHE_STATUS'},[c.port2]);ok=await withTimeout(result,12000);}finally{c.port1.close();}
+status.textContent=ok?'● Offline ready':'Offline incomplete';status.classList.toggle('ready',!!ok);retryOffline.hidden=!!ok;
+}catch{status.textContent='Offline setup incomplete';retryOffline.hidden=false;}finally{checking=false;}
 }
 retryOffline.addEventListener('click',()=>setupOffline(true));
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!checkingOffline)setupOffline();});
-function syncPrefs(){
-  const p=state.prefs;$('showEnglish').checked=p.showEnglish;$('tanglish').checked=p.tanglish;$('speechRate').value=p.speechRate*100;$('speedValue').textContent=$('speechRate').value+'%';$('dictionary').value=p.dictionary;
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!checking)setupOffline();});
+function prefsUI(){
+const p=prefs;$('showEnglish').checked=p.showAnswer;$('speechRate').value=p.speechRate*100;$('speedValue').textContent=$('speechRate').value+'%';
+$('dictionary').replaceChildren(...pack.target.dictionaryIds.map(id=>new Option(id==='google'?'Google':'Cambridge',id,id===p.dictionary,id===p.dictionary)));
+$('uiLocale').value=p.uiLocale;document.documentElement.lang=main.lang=p.uiLocale;
+document.querySelectorAll('[data-ui]').forEach(e=>e.textContent=t(e.dataset.ui));
+$('readingSettings').innerHTML=[['source',pack.sourceTracks],['target',pack.target.readingTracks]].flatMap(([side,tracks])=>tracks.map(t=>`<label class="switch-label"><input type="checkbox" role="switch" data-track="${side}-${t.id}" ${p.readings[side+'-'+t.id]?'checked':''}>${esc(t.label)}</label>`)).join('');
+$('readingSettings').querySelectorAll('[data-track]').forEach(e=>e.onchange=()=>setPref(e.dataset.track,e.checked));
 }
-function setPreference(key,value){
-  if(!persist({...state,prefs:{...state.prefs,[key]:value}})){syncPrefs();return;}
-  if(key==='tanglish'){const t=$('translit');if(t)t.hidden=!value;}
-  if(key==='showEnglish'&&activeCard)revealAnswer(activeCard,value&&exercise!=='build');
-  if(key==='dictionary'&&activeCard&&$('answerBtn')?.getAttribute('aria-expanded')==='true')revealAnswer(activeCard,true);
+function setPref(key,value){
+let next=saved;
+if(key==='speechRate'||key==='uiLocale')next={...next,global:{...next.global,[key]:value}};
+else if(key==='dictionary')next={...next,dictionaries:{...next.dictionaries,[pack.target.id]:value}};
+else next=setPathPreference(next,pack.id,key,value);
+if(!persist(next)){prefsUI();return;}
+if(key==='uiLocale'){prefsUI();if(route==='/')homeUI();else if(route.startsWith('/summary/'))summaryUI(session.id);if(cardNow){$('answerBtn').textContent=t($('answerWords').hidden?'Reveal':'Hide');mediaUI();}return;}
+if(cardNow){
+if(key==='showAnswer')reveal(cardNow,value&&!exercise);
+if(key==='dictionary'&&!$('answerWords').hidden)reveal(cardNow,true);
+main.querySelectorAll('[data-reading]').forEach(e=>{if(e.dataset.reading===key)e.hidden=!value;});
 }
-function setupPreferences(){
-  syncPrefs();
-  $('settingsBtn').addEventListener('click',()=>{const panel=$('settingsPanel'),open=panel.hidden;panel.hidden=!open;$('settingsBtn').setAttribute('aria-expanded',String(open));});
-  $('showEnglish').addEventListener('change',e=>setPreference('showEnglish',e.target.checked));
-  $('tanglish').addEventListener('change',e=>setPreference('tanglish',e.target.checked));
-  $('speechRate').addEventListener('input',e=>{$('speedValue').textContent=e.target.value+'%';setPreference('speechRate',Number(e.target.value)/100);});
-  $('dictionary').addEventListener('change',e=>setPreference('dictionary',e.target.value));
 }
 async function start(){try{window.speechSynthesis?.getVoices();}catch{}
-  try {const res=await fetch('./data/lessons.json');if(!res.ok)throw new Error('Lessons could not be loaded');content=await res.json();ids=validateContent(content);
-    try {state=readState(localStorage,ids);}catch {state=emptyState();notify('Saved progress unavailable. Import a backup if possible.');}
-    setupPreferences();
-    document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();});addEventListener('hashchange',render);render();setupOffline();
-  }catch(e){main.innerHTML=`<div class="error-state"><h1>Lessons unavailable</h1><p>${escapeHtml(e.message)}</p><button class="button" onclick="location.reload()">Try again</button></div>`;}}
-addEventListener('pagehide',cleanupMedia);addEventListener('pageshow',e=>{if(e.persisted)syncMediaControls();});start();
+try{paths=await loadCatalog();
+try{saved=readV2(localStorage);}catch{saved=emptyV2();blocked=true;notify('Saved progress unavailable. Import a backup.');}
+choosePath(saved.activePath)||choosePath(LEGACY_PATH)||choosePath(paths[0].id);
+on('settingsBtn',()=>{const p=$('settingsPanel');p.hidden=!p.hidden;$('settingsBtn').setAttribute('aria-expanded',String(!p.hidden));});
+on('showEnglish',e=>setPref('showAnswer',e.target.checked),'change');
+on('speechRate',e=>{$('speedValue').textContent=e.target.value+'%';setPref('speechRate',+e.target.value/100);},'input');
+on('dictionary',e=>setPref('dictionary',e.target.value),'change');on('uiLocale',e=>setPref('uiLocale',e.target.value),'change');
+document.querySelector('.skip').onclick=e=>{e.preventDefault();main.focus();};addEventListener('hashchange',render);render();$('settingsBtn').disabled=false;setupOffline();
+}catch(e){main.innerHTML=`<h1>Lessons unavailable</h1><p>${esc(e.message)}</p><button onclick="location.reload()">Try again</button>`;}}
+addEventListener('pagehide',dispose);addEventListener('pageshow',e=>{if(e.persisted)mediaUI();});start();
