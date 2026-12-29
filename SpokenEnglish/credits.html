@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice credits &amp; licenses · Spoken Languages</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="container">
+<a href="./">Back to Spoken Languages</a>
+<h1>Voice credits &amp; licenses</h1>
+<p>The optional Indian English neural voice is available as an owner-authorized experimental beta. Device voices remain the default.</p>
+<h2>Indic Tiny TTS: Indian English</h2>
+<p>Sulabh Katiyar (2026), <a href="https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english" rel="noreferrer">Indic Tiny TTS: Indian English</a>. Acoustic model weights: <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer">CC BY 4.0</a>. Upstream revision <a href="https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english/tree/c2b1dd7607a2198483a7373a4d861e6663cc1c7c" rel="noreferrer">c2b1dd7</a>; see the <a href="https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english/blob/c2b1dd7607a2198483a7373a4d861e6663cc1c7c/LICENSE.md" rel="noreferrer">original license and notices</a>.</p>
+<h2>Training data</h2>
+<p>LIMMITS 2024 / SYSPIN TTS corpus, © Indian Institute of Science (IISc), Bangalore, SPIRE Lab (2024), CC BY 4.0 under the <a href="https://ee.iisc.ac.in/limmitsdataset/SYSPIN-Dataset-Terms.pdf" rel="noreferrer">SYSPIN Dataset Terms of Use</a>. English female and male voices obtained via the <a href="https://huggingface.co/datasets/iAkashPaul/limmits-2024" rel="noreferrer">LIMMITS 2024 mirror</a>; <a href="https://huggingface.co/datasets/sulabhkatiyar/indic-tts-mini-24k" rel="noreferrer">prepared data</a> by Sulabh Katiyar. The model authors describe their preprocessing and other credits in the <a href="https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english#training-data-and-credits" rel="noreferrer">model card</a>.</p>
+<h2>Prior work and runtime</h2>
+<ul>
+<li><a href="https://github.com/shivammehta25/Matcha-TTS" rel="noreferrer">Matcha-TTS</a> — Shivam Mehta, Ruibo Tu, Jonas Beskow, Éva Székely and Gustav Eje Henter, ICASSP 2024 (MIT).</li>
+<li><a href="https://github.com/gemelo-ai/vocos" rel="noreferrer">Vocos</a> — Hubert Siuzdak, ICLR 2024; <a href="https://huggingface.co/charactr/vocos-mel-24khz" rel="noreferrer">vocoder weights</a>, © Charactr Inc., MIT, trained on <a href="https://www.openslr.org/60/" rel="noreferrer">LibriTTS</a> (CC BY 4.0).</li>
+<li>English input normalization uses the Indic Tiny TTS frontend, including number tables adapted from <a href="https://github.com/AI4Bharat/indic-numtowords" rel="noreferrer">AI4Bharat indic-numtowords</a> (MIT).</li>
+<li><a href="https://github.com/microsoft/onnxruntime" rel="noreferrer">ONNX Runtime Web</a> — © Microsoft Corporation, MIT; see <a href="https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt" rel="noreferrer">upstream third-party notices</a>. The candidate uses ONNX Runtime Web 1.31.1; the release package must include the notices for its exact runtime version.</li>
+</ul>
+<h2>Adaptations and review</h2>
+<p>Spoken Languages uses a blockwise INT4 ONNX conversion of eligible decoder and vocoder weights, a browser WASM adapter and generated lesson-input sidecars. The encoder remains essentially FP32; the original Vocos vocoder weights have also been quantized. Installation availability is shown in Settings. The upstream source does not document speaker consent for model release. No endorsement by the authors, institutions or speakers is implied.</p>
+<p>These materials are supplied without warranty. See the linked licenses and upstream notices. <a href="voice/notices.txt" download>Download the complete package license and provenance notices.</a></p>
+</main>
+</body>
+</html>

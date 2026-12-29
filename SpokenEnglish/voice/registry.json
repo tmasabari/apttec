@@ -1,6 +1,78 @@
 {
   "schemaVersion": 1,
-  "runtimes": [],
+  "runtimes": [
+    {
+      "id": "ort-wasm-1-31-1",
+      "version": "1.31.1",
+      "license": "MIT",
+      "threads": 1,
+      "simd": "fixed",
+      "assets": [
+        {
+          "role": "js",
+          "url": "voice-assets/c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234",
+          "bytes": 53725,
+          "sha256": "c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234",
+          "mime": "text/javascript"
+        },
+        {
+          "role": "glue",
+          "url": "voice-assets/30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3",
+          "bytes": 24738,
+          "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3",
+          "mime": "text/javascript"
+        },
+        {
+          "role": "wasm",
+          "parts": [
+            {
+              "sha256": "6190f151d1329248dff8b0bf5e2d01152c8f5319c2daa8acd9585d7b186f59ee",
+              "bytes": 2000000,
+              "url": "voice-assets/6190f151d1329248dff8b0bf5e2d01152c8f5319c2daa8acd9585d7b186f59ee"
+            },
+            {
+              "sha256": "bfa06ac7f1e2262ce94057e056da6ad67956c8233413a9cc3594a6d3928bdeb9",
+              "bytes": 2000000,
+              "url": "voice-assets/bfa06ac7f1e2262ce94057e056da6ad67956c8233413a9cc3594a6d3928bdeb9"
+            },
+            {
+              "sha256": "2ab67639a5294ddf08ed23e428f95fef2528b9d76766a95132c6aea08323aacf",
+              "bytes": 2000000,
+              "url": "voice-assets/2ab67639a5294ddf08ed23e428f95fef2528b9d76766a95132c6aea08323aacf"
+            },
+            {
+              "sha256": "a1fd69e191fb403ecf76f9c0803be0c6ba277ec6b6c86226141402b4daa06582",
+              "bytes": 2000000,
+              "url": "voice-assets/a1fd69e191fb403ecf76f9c0803be0c6ba277ec6b6c86226141402b4daa06582"
+            },
+            {
+              "sha256": "c097c0ec9a626926456621a7755ede00eea7b864df0ed72a70f71fb46521b2cf",
+              "bytes": 2000000,
+              "url": "voice-assets/c097c0ec9a626926456621a7755ede00eea7b864df0ed72a70f71fb46521b2cf"
+            },
+            {
+              "sha256": "06872c27aaa20d89793eba7f3ce1eeeba3cc0100510721026a4420a47df815c6",
+              "bytes": 2000000,
+              "url": "voice-assets/06872c27aaa20d89793eba7f3ce1eeeba3cc0100510721026a4420a47df815c6"
+            },
+            {
+              "sha256": "73d0982e53febfea6faaf24186feadbef2f86684b05f4d1b226b87f34806423f",
+              "bytes": 2000000,
+              "url": "voice-assets/73d0982e53febfea6faaf24186feadbef2f86684b05f4d1b226b87f34806423f"
+            },
+            {
+              "sha256": "c6ebbca044b27829e4b8ed24fd85514a08d28122f122b713c6ffeddbfe20d2dd",
+              "bytes": 848852,
+              "url": "voice-assets/c6ebbca044b27829e4b8ed24fd85514a08d28122f122b713c6ffeddbfe20d2dd"
+            }
+          ],
+          "bytes": 14848852,
+          "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
+          "mime": "application/wasm"
+        }
+      ]
+    }
+  ],
   "models": [
     {
       "id": "indic-en-IN",
@@ -11,7 +83,173 @@
       "label": "Indic Tiny TTS — Indian English",
       "license": "CC BY 4.0 / MIT",
       "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english",
-      "approved": false
+      "approved": true,
+      "review": "Owner experimental override, 2026-12-29 — Owner explicitly instructed override and enable neural model after disclosure of unresolved speaker consent and remaining validation. CC BY 4.0/MIT upstream attribution and original notices retained; qualified rights/linguistic, full Firefox/performance and Android/iOS acceptance are not asserted. Chromium and WebKit real model previously passed. Experimental opt-in only.",
+      "runtime": "ort-wasm-1-31-1",
+      "version": "indic-c2b1dd7607a2-int4",
+      "precision": "int4",
+      "profile": {
+        "graph": "all",
+        "arena": true,
+        "pattern": true
+      },
+      "speakers": [
+        {
+          "id": "female",
+          "label": "Female"
+        },
+        {
+          "id": "male",
+          "label": "Male"
+        }
+      ],
+      "assets": [
+        {
+          "role": "input",
+          "url": "voice-assets/0ac34b3643439a3939ff4ac189924fad58b27e82d5e1c78db0d39d5ea746e383",
+          "bytes": 28230,
+          "sha256": "0ac34b3643439a3939ff4ac189924fad58b27e82d5e1c78db0d39d5ea746e383",
+          "mime": "application/json"
+        },
+        {
+          "role": "config",
+          "url": "voice-assets/e2f6fd05b5440bb6b4174a4c379ef3dde502b42f3bec49da50585dcb61f4e52b",
+          "bytes": 2308,
+          "sha256": "e2f6fd05b5440bb6b4174a4c379ef3dde502b42f3bec49da50585dcb61f4e52b",
+          "mime": "application/json"
+        },
+        {
+          "role": "encoder",
+          "parts": [
+            {
+              "sha256": "b87866b27aac47f0ca51d84ea6137718c1384d35f84c8d99b39864fb118c0560",
+              "bytes": 2000000,
+              "url": "voice-assets/b87866b27aac47f0ca51d84ea6137718c1384d35f84c8d99b39864fb118c0560"
+            },
+            {
+              "sha256": "e7162ec1ac2b0fb40db2d34def567599c4335745928c5dad74ba3b577fa543f1",
+              "bytes": 2000000,
+              "url": "voice-assets/e7162ec1ac2b0fb40db2d34def567599c4335745928c5dad74ba3b577fa543f1"
+            },
+            {
+              "sha256": "465e03e440d93910185ebf44ce6bb0e12857702763c595c6131ffac692a21c82",
+              "bytes": 2000000,
+              "url": "voice-assets/465e03e440d93910185ebf44ce6bb0e12857702763c595c6131ffac692a21c82"
+            },
+            {
+              "sha256": "622202f6a1789eb0c17171bcc94747817c54a7896b23b73474472ffe1efbc070",
+              "bytes": 2000000,
+              "url": "voice-assets/622202f6a1789eb0c17171bcc94747817c54a7896b23b73474472ffe1efbc070"
+            },
+            {
+              "sha256": "bd879bae82009e73bdd7dd1f2dd37aa8fe38299c7e8d5d568463e231d913549f",
+              "bytes": 2000000,
+              "url": "voice-assets/bd879bae82009e73bdd7dd1f2dd37aa8fe38299c7e8d5d568463e231d913549f"
+            },
+            {
+              "sha256": "d823ee87a6124ca3688b1382cc0a20a105869231c5ad4259b45bcecb25b29545",
+              "bytes": 2000000,
+              "url": "voice-assets/d823ee87a6124ca3688b1382cc0a20a105869231c5ad4259b45bcecb25b29545"
+            },
+            {
+              "sha256": "070dd461f5350ec1a9e10e7979ecf28139ee6035cd425254858f007e8ab161b1",
+              "bytes": 2000000,
+              "url": "voice-assets/070dd461f5350ec1a9e10e7979ecf28139ee6035cd425254858f007e8ab161b1"
+            },
+            {
+              "sha256": "b22c8724db75064d61005eab9be3f52ca831043feee44a438660cecaa5035694",
+              "bytes": 2000000,
+              "url": "voice-assets/b22c8724db75064d61005eab9be3f52ca831043feee44a438660cecaa5035694"
+            },
+            {
+              "sha256": "bd02ec19a6aa9ab95b6f50b3d8929248da4804893be67bea8b9d18ded7f22bb1",
+              "bytes": 1692785,
+              "url": "voice-assets/bd02ec19a6aa9ab95b6f50b3d8929248da4804893be67bea8b9d18ded7f22bb1"
+            }
+          ],
+          "bytes": 17692785,
+          "sha256": "af028bca44b6d96fec4ad9283d6a72ea238bb9cbe19f8acf5cd4d912179d5cf4",
+          "mime": "application/octet-stream"
+        },
+        {
+          "role": "decoder",
+          "parts": [
+            {
+              "sha256": "a191678a5eea527010695075c0b022b5d060f17ec9619bee88f8958c4b824baa",
+              "bytes": 2000000,
+              "url": "voice-assets/a191678a5eea527010695075c0b022b5d060f17ec9619bee88f8958c4b824baa"
+            },
+            {
+              "sha256": "15c07545e91376d649d14e29a8cba349d6dcd5373f0fe511983b8e502bed47e4",
+              "bytes": 2000000,
+              "url": "voice-assets/15c07545e91376d649d14e29a8cba349d6dcd5373f0fe511983b8e502bed47e4"
+            },
+            {
+              "sha256": "48fb06afac12b2af8a33740efdd1c9defd6fdd29bbbaef7e15342a6c29acc8a1",
+              "bytes": 2000000,
+              "url": "voice-assets/48fb06afac12b2af8a33740efdd1c9defd6fdd29bbbaef7e15342a6c29acc8a1"
+            },
+            {
+              "sha256": "a7b9cdcaef954b0687d7fc69bfc3556d38c9de0dd6953bce22a818c72239f3cd",
+              "bytes": 2000000,
+              "url": "voice-assets/a7b9cdcaef954b0687d7fc69bfc3556d38c9de0dd6953bce22a818c72239f3cd"
+            },
+            {
+              "sha256": "cb6fc04690152c3ad9047ed9c27d7ad82e709b4e603f4db0e262037aff78e87d",
+              "bytes": 2000000,
+              "url": "voice-assets/cb6fc04690152c3ad9047ed9c27d7ad82e709b4e603f4db0e262037aff78e87d"
+            },
+            {
+              "sha256": "5c5ee065cf45fd66e5e5c8cdac45f9e5226f39fbeb2d021fc9ce049e89c142a5",
+              "bytes": 2000000,
+              "url": "voice-assets/5c5ee065cf45fd66e5e5c8cdac45f9e5226f39fbeb2d021fc9ce049e89c142a5"
+            },
+            {
+              "sha256": "170c2290c6e225e13c0b48a5628888a31ea4902453ea588fdaea71f053993095",
+              "bytes": 1367674,
+              "url": "voice-assets/170c2290c6e225e13c0b48a5628888a31ea4902453ea588fdaea71f053993095"
+            }
+          ],
+          "bytes": 13367674,
+          "sha256": "b4d8bd50f871947489c71156f86e134a4c15816c4c72d85e830ebd469f190fe2",
+          "mime": "application/octet-stream"
+        },
+        {
+          "role": "vocoder",
+          "parts": [
+            {
+              "sha256": "bd4fb6287010bfc262b83fe4fe71548da443c162f3ba278a43b6d55534290bed",
+              "bytes": 2000000,
+              "url": "voice-assets/bd4fb6287010bfc262b83fe4fe71548da443c162f3ba278a43b6d55534290bed"
+            },
+            {
+              "sha256": "2c34d66e75c942a0c0c565df5595d3d6d76e2cff6f4800eb6fdc1494a82894c7",
+              "bytes": 2000000,
+              "url": "voice-assets/2c34d66e75c942a0c0c565df5595d3d6d76e2cff6f4800eb6fdc1494a82894c7"
+            },
+            {
+              "sha256": "43550c758ccf6eeb2ede52e96c4d67fed648d5e424c52dcbdf80d84cf57e047e",
+              "bytes": 2000000,
+              "url": "voice-assets/43550c758ccf6eeb2ede52e96c4d67fed648d5e424c52dcbdf80d84cf57e047e"
+            },
+            {
+              "sha256": "5491fdc08a60eaa4396d95f063b03a545aa64d0138ae2a4984b1011460a37a3c",
+              "bytes": 2000000,
+              "url": "voice-assets/5491fdc08a60eaa4396d95f063b03a545aa64d0138ae2a4984b1011460a37a3c"
+            },
+            {
+              "sha256": "6f368090aca8b04695d2d3f82cc5985133c374907e91ffa2bd7f2bf454cecc32",
+              "bytes": 1911909,
+              "url": "voice-assets/6f368090aca8b04695d2d3f82cc5985133c374907e91ffa2bd7f2bf454cecc32"
+            }
+          ],
+          "bytes": 9911909,
+          "sha256": "b4b4b34bf5c477761e6bbca642a9c040492ae9b2644581249372e462d79100fa",
+          "mime": "application/octet-stream"
+        }
+      ],
+      "releaseTier": "experimental-beta",
+      "ownerOverride": true
     },
     {
       "id": "indic-ta-IN",
