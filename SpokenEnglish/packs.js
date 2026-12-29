@@ -65,7 +65,6 @@ export function validateCatalog(c){
 check(fields(c,'schemaVersion paths')&&c.schemaVersion===2&&list(c.paths,p=>fields(p,'id sourceLang targetLang targetRef overlayRef')&&lang(p.sourceLang)&&lang(p.targetLang)&&id(p.id)&&p.id===p.sourceLang+'--'+p.targetLang&&typeof p.targetRef==='string'&&/^packs\/targets\/[A-Za-z0-9][A-Za-z0-9_-]*\.json$/.test(p.targetRef)&&p.overlayRef==='packs/overlays/'+p.id+'.json')&&unique(c.paths.map(p=>p.id)),'Invalid catalog');
 return c;
 }
-// JSON.parse alone silently overwrites duplicate keys.
 export function parsePack(raw){
 const tokens=raw.match(/"(?:\\[\s\S]|[^"\\])*"|[{}\[\]:,]|[^\s{}\[\]:,"]+/gu)??[],stack=[];
 for(let i=0;i<tokens.length;i++){

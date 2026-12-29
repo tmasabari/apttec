@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "runtimes": [],
+  "models": [
+    {
+      "id": "indic-en-IN",
+      "family": "indic",
+      "locales": [
+        "en-IN"
+      ],
+      "label": "Indic Tiny TTS — Indian English",
+      "license": "CC BY 4.0 / MIT",
+      "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english",
+      "approved": false
+    },
+    {
+      "id": "indic-ta-IN",
+      "family": "indic",
+      "locales": [
+        "ta-IN"
+      ],
+      "label": "Indic Tiny TTS — Tamil",
+      "license": "CC BY 4.0 / MIT",
+      "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil",
+      "approved": false
+    },
+    {
+      "id": "indic-hi-IN",
+      "family": "indic",
+      "locales": [
+        "hi-IN"
+      ],
+      "label": "Indic Tiny TTS — Hindi",
+      "license": "CC BY 4.0 / MIT",
+      "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-hindi",
+      "approved": false
+    },
+    {
+      "id": "indic-te-IN",
+      "family": "indic",
+      "locales": [
+        "te-IN"
+      ],
+      "label": "Indic Tiny TTS — Telugu",
+      "license": "CC BY 4.0 / MIT",
+      "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-telugu",
+      "approved": false
+    },
+    {
+      "id": "indic-kn-IN",
+      "family": "indic",
+      "locales": [
+        "kn-IN"
+      ],
+      "label": "Indic Tiny TTS — Kannada",
+      "license": "CC BY 4.0 / MIT",
+      "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-kannada",
+      "approved": false
+    },
+    {
+      "id": "indic-ml-IN",
+      "family": "indic",
+      "locales": [
+        "ml-IN"
+      ],
+      "label": "Indic Tiny TTS — Malayalam",
+      "license": "CC BY 4.0 / MIT",
+      "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-malayalam",
+      "approved": false
+    },
+    {
+      "id": "indic-bn-IN",
+      "family": "indic",
+      "locales": [
+        "bn-IN"
+      ],
+      "label": "Indic Tiny TTS — Bengali",
+      "license": "CC BY 4.0 / MIT",
+      "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-bengali",
+      "approved": false
+    },
+    {
+      "id": "indic-mr-IN",
+      "family": "indic",
+      "locales": [
+        "mr-IN"
+      ],
+      "label": "Indic Tiny TTS — Marathi",
+      "license": "CC BY 4.0 / MIT",
+      "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-marathi",
+      "approved": false
+    },
+    {
+      "id": "indic-gu-IN",
+      "family": "indic",
+      "locales": [
+        "gu-IN"
+      ],
+      "label": "Indic Tiny TTS — Gujarati",
+      "license": "CC BY 4.0 / MIT",
+      "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-gujarati",
+      "approved": false
+    },
+    {
+      "id": "indic-pa-IN",
+      "family": "indic",
+      "locales": [
+        "pa-IN"
+      ],
+      "label": "Indic Tiny TTS — Punjabi",
+      "license": "CC BY 4.0 / MIT",
+      "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-punjabi",
+      "approved": false
+    },
+    {
+      "id": "indic-as-IN",
+      "family": "indic",
+      "locales": [
+        "as-IN"
+      ],
+      "label": "Indic Tiny TTS — Assamese",
+      "license": "CC BY 4.0 / MIT",
+      "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-assamese",
+      "approved": false
+    },
+    {
+      "id": "indic-or-IN",
+      "family": "indic",
+      "locales": [
+        "or-IN"
+      ],
+      "label": "Indic Tiny TTS — Odia",
+      "license": "CC BY 4.0 / MIT",
+      "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-odia",
+      "approved": false
+    }
+  ]
+}
