@@ -1,6 +1,8 @@
-const RELEASE='3b14b6f1ebc7a70abdd286e82bc6ebea5d0c5e1f1507ae6545315c62f005b8e6';
-const ASSETS={"app.js":"/08BPav6NcwEMv0Da3P1aVIBgmcSgEaHcuXNdJbnsZI=","icons/icon-192.png":"13gVcqPXT3vZ4HVnnnRzzEkq4KTcC/qweuun7FZmz08=","icons/icon-512.png":"y5wR+oCLF7+sNPN8F//AFk1WcCE1Gfxz0KpptHi1OzQ=","icons/icon.svg":"pfu8cndmP3nHPIySI1hRN7pluNn+K7A2qOdxnTOk4tI=","index.html":"fK/Mnr8gb0Ae97JZOhZQUf6TYYgoKsHj5XZLGZnqNnU=","manifest.webmanifest":"b6bd4CrBzPFE4r6ky8XSakta0B0g8JtI+JL1R0JJuUM=","packs.js":"sprfEYMQayXdpHDcK00OHew1Pa0QTKQi+szfP4imkqs=","packs/catalog.json":"CR20vvfdV7Z0POl3T9fTOoc5ZfMZMunQxtJy7sGpdro=","packs/overlays/en-IN--zh-Hans-CN.json":"WIqDNjPhQ5dk3iYwSYN5kp92TdC6KYystp2MfRifNZ0=","packs/overlays/ta-IN--en-IN.json":"77JW6Qwp5ljPFRl7Dy1eo7zRQeVJWvG0nGQbk5go2QA=","packs/targets/en-IN.json":"8hzwUoudkPkvTQIpHkQjow6qQPMuoVQii6ob+/pMKGQ=","packs/targets/zh-Hans-CN.json":"16M9vf35WB/HDGa04UJwfVDWk7Rd+wKVuHRlgAqWTh8=","progress.js":"qWE5KTI64NBgRymPj+Njyzo794WcAg9Gy694NdH0PMg=","state-v2.js":"fBzrx2jh25T/M9S3HzMZuvFpZvPc3y0rijj3XwVHvog=","styles.css":"qIV9+fbLxMhaVUV9CgEsbEzcbXvOvxkHV7tMfOcQPac="};
+const RELEASE='35900ed318b5d0a81009348e125162ba4838109a8a9075495833748ff06fcdc1';
+const ASSETS={"app.js":"mUdWyzz4U8GAk/l+efMVjEHMKKSNR/FuWzhVADd+k+c=","icons/icon-192.png":"13gVcqPXT3vZ4HVnnnRzzEkq4KTcC/qweuun7FZmz08=","icons/icon-512.png":"y5wR+oCLF7+sNPN8F//AFk1WcCE1Gfxz0KpptHi1OzQ=","icons/icon.svg":"pfu8cndmP3nHPIySI1hRN7pluNn+K7A2qOdxnTOk4tI=","index.html":"u1luAOoqsuCUWc9xQDqSV8RU1OTgsTQyB9G+5aPFcFs=","manifest.webmanifest":"b6bd4CrBzPFE4r6ky8XSakta0B0g8JtI+JL1R0JJuUM=","packs.js":"s/5Msxow/X8Qay8KpMak6tfUfO7oDURMQ2Jq/SIEUnA=","packs/catalog.json":"CR20vvfdV7Z0POl3T9fTOoc5ZfMZMunQxtJy7sGpdro=","packs/overlays/en-IN--zh-Hans-CN.json":"WIqDNjPhQ5dk3iYwSYN5kp92TdC6KYystp2MfRifNZ0=","packs/overlays/ta-IN--en-IN.json":"77JW6Qwp5ljPFRl7Dy1eo7zRQeVJWvG0nGQbk5go2QA=","packs/targets/en-IN.json":"8hzwUoudkPkvTQIpHkQjow6qQPMuoVQii6ob+/pMKGQ=","packs/targets/zh-Hans-CN.json":"16M9vf35WB/HDGa04UJwfVDWk7Rd+wKVuHRlgAqWTh8=","packs/ui/ta-IN.json":"Nu1guaWk34e5LDbr3Nx29+BqbkU158wvDdd2L9VdN9g=","progress.js":"qWE5KTI64NBgRymPj+Njyzo794WcAg9Gy694NdH0PMg=","state-v2.js":"fBzrx2jh25T/M9S3HzMZuvFpZvPc3y0rijj3XwVHvog=","styles.css":"qIV9+fbLxMhaVUV9CgEsbEzcbXvOvxkHV7tMfOcQPac="};
+const OPTIONAL={"voice/manager.js":"O28nunqaoKRCOIuq/ZgjQ3dBtnpkloLEbdBOguZMkos=","voice/store.js":"4jN4UlRAwcskE/BVndz9K7lQGHvTXEw+WF1W0zEEsLo=","voice/registry.js":"9T0TIvmYhaD/Sz21EPsQl6sqXoHvMKrllMl6NWw1c3Y=","voice/engine.js":"nfJthmjrB1PDecZvW0Y0z1JjSBFrQ08CRCtwXNGvpuI=","voice/registry.json":"cZc/bLVjjEscvCSJYrxafhEslJaofXGIJp2NtqxRRGY="};
 const PREFIX='spoken-en-'+self.registration.scope+'-',CACHE=PREFIX+RELEASE;
+const VOICES='spoken-voice-'+self.registration.scope;
 const url=p=>new URL(p,self.registration.scope).href,paths=Object.keys(ASSETS);
 const clips=async read=>{
 const audio=new Map();
@@ -12,8 +14,7 @@ for(const p of paths.filter(p=>/^audio\/[^/]+\.json$/.test(p)))for(const a of Ob
 return [...audio];
 };
 async function complete(cache){
-try{for(const p of [...paths,''])if(!await cache.match(url(p)))return false;
-for(const [p] of await clips(p=>cache.match(url(p))))if(!await cache.match(url(p)))return false;return true;
+try{for(const p of [...paths,'',...(await clips(p=>cache.match(url(p)))).map(a=>a[0])])if(!await cache.match(url(p)))return false;return true;
 }catch{return false;}
 }
 async function checked([p,hex]){
@@ -23,8 +24,14 @@ const digest=await crypto.subtle.digest('SHA-256',await r.clone().arrayBuffer())
 const b=new Uint8Array(digest);if((hex.length===64?Array.from(b,x=>x.toString(16).padStart(2,'0')).join(''):btoa(String.fromCharCode(...b)))!==hex)throw Error('Integrity mismatch: '+p);
 return [p,r];
 }
+async function optional(p){
+const c=await caches.open(VOICES),key=url(p)+'?v='+OPTIONAL[p];
+const cached=await c.match(key);if(cached)return cached;
+const [,r]=await checked([p,OPTIONAL[p]]);await c.put(key,r.clone());return r;
+}
 let pending;
 async function install(){
+if(await caches.has(VOICES)&&(await (await caches.open(VOICES)).keys()).some(r=>r.url.includes('/voice/engine.js?')))await Promise.all(Object.keys(OPTIONAL).map(optional));
 const cache=await caches.open(CACHE);if(await complete(cache))return true;
 const entries=new Map(await Promise.all(Object.entries(ASSETS).map(checked)));
 const audio=await clips(p=>entries.get(p).clone());
@@ -43,8 +50,11 @@ await self.clients.claim();
 })()));
 self.addEventListener('fetch',e=>{
 if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;
+const p=e.request.url.slice(self.registration.scope.length);
+if(Object.hasOwn(OPTIONAL,p)){e.respondWith(optional(p).catch(()=>new Response('Voice unavailable',{status:503})));return;}
+if(/^voice-assets\/[a-f0-9]{64}$/.test(p))return;
 e.respondWith((async()=>{const cache=await caches.open(CACHE),r=await cache.match(e.request);if(r)return r;
-return new Response('Offline: resource unavailable',{status:503});
+return new Response('Offline',{status:503});
 })());
 });
 self.addEventListener('message',e=>{
