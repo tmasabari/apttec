@@ -41,8 +41,11 @@ export function validateRegistry(data,base=new URL('../',import.meta.url)){
   const models=data.models.map(m=>{
     req(validId(m.id)&&!seen.has(m.id)&&m.family==='indic'&&Array.isArray(m.locales)&&m.locales.length&&new Set(m.locales).size===m.locales.length&&m.locales.every(x=>typeof x==='string'&&/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})+$/.test(x))&&typeof m.label==='string'&&typeof m.license==='string'&&typeof m.approved==='boolean','Invalid model');
     seen.add(m.id);
+    req(m.releaseTier===undefined||m.releaseTier==='production'||m.releaseTier==='experimental-beta'&&m.id==='indic-en-IN'&&m.locales.length===1&&m.locales[0]==='en-IN','Invalid voice release tier');
+    req(m.ownerOverride===undefined||m.ownerOverride===true&&m.approved&&m.releaseTier==='experimental-beta','Invalid owner override');
     if(!m.approved)return {...m,assets:[]};
-    req(!m.review?.startsWith('EVALUATION ONLY')||['localhost','127.0.0.1'].includes(new URL(base).hostname),'Evaluation voices cannot be released');
+    req(!m.review?.startsWith('EVALUATION ONLY')||loopback,'Evaluation voices cannot be released');
+    req(loopback||m.releaseTier==='production'||m.releaseTier==='experimental-beta','Unapproved release tier');
     req(runtimes.has(m.runtime)&&validId(m.version)&&['fp32','int8','int4'].includes(m.precision)&&Array.isArray(m.speakers)&&m.speakers.length&&m.speakers.every(s=>validId(s.id)&&typeof s.label==='string')&&new Set(m.speakers.map(s=>s.id)).size===m.speakers.length&&typeof m.review==='string'&&m.review.trim(),'Unapproved or invalid model');
     if(m.profile!==undefined)req(m.profile&&['all','basic','extended','disabled'].includes(m.profile.graph)&&typeof m.profile.arena==='boolean'&&typeof m.profile.pattern==='boolean','Invalid session profile');
     const roles=['input','config','encoder','decoder','vocoder'];

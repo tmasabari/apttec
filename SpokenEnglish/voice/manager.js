@@ -145,6 +145,8 @@ export async function settings(panel,target,preview,stop){
     for(const model of models){
       const row=element('div');row.className='voice-row';row.append(element('p',model.label+' · '+model.license));
       if(!model.approved){row.append(element('p','Pending model and pronunciation approval; installation unavailable.'));panel.append(row);continue;}
+      if(model.releaseTier==='experimental-beta')row.append(element('p','Experimental voice: physical phone testing pending. Playback or performance may vary; you can switch back to device voice.'));
+      if(model.ownerOverride)row.append(element('p','Owner-authorized preview: pronunciation, speaker-rights and browser/performance reviews are incomplete. See Credits & licenses.'));
       const runtime=reg.runtimes.get(model.runtime),existing=installed.find(x=>x.id===model.id);
       const choices=element('select');choices.setAttribute('aria-label',model.label+' voice');
       for(const s of model.speakers)choices.add(new Option(s.label,s.id));
