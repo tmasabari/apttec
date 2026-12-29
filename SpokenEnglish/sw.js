@@ -1,9 +1,8 @@
-const RELEASE='27079231a4d97a7a1120f4444e2114a0f89f89f4c69e30bd52c353ae53386ba9';
-const ASSETS={"app.js":"mUdWyzz4U8GAk/l+efMVjEHMKKSNR/FuWzhVADd+k+c=","credits.html":"pIAf8Q4vaBTErShEVvznXlANOpRX/acyTuFMKhZD1lA=","icons/icon-192.png":"13gVcqPXT3vZ4HVnnnRzzEkq4KTcC/qweuun7FZmz08=","icons/icon-512.png":"y5wR+oCLF7+sNPN8F//AFk1WcCE1Gfxz0KpptHi1OzQ=","icons/icon.svg":"pfu8cndmP3nHPIySI1hRN7pluNn+K7A2qOdxnTOk4tI=","index.html":"Gt09PCP+hUZqff61FlfIuK6IpQmCCofvdQMV1jI3rfg=","manifest.webmanifest":"b6bd4CrBzPFE4r6ky8XSakta0B0g8JtI+JL1R0JJuUM=","packs.js":"s/5Msxow/X8Qay8KpMak6tfUfO7oDURMQ2Jq/SIEUnA=","packs/catalog.json":"CR20vvfdV7Z0POl3T9fTOoc5ZfMZMunQxtJy7sGpdro=","packs/overlays/en-IN--zh-Hans-CN.json":"WIqDNjPhQ5dk3iYwSYN5kp92TdC6KYystp2MfRifNZ0=","packs/overlays/ta-IN--en-IN.json":"77JW6Qwp5ljPFRl7Dy1eo7zRQeVJWvG0nGQbk5go2QA=","packs/targets/en-IN.json":"8hzwUoudkPkvTQIpHkQjow6qQPMuoVQii6ob+/pMKGQ=","packs/targets/zh-Hans-CN.json":"16M9vf35WB/HDGa04UJwfVDWk7Rd+wKVuHRlgAqWTh8=","packs/ui/ta-IN.json":"Nu1guaWk34e5LDbr3Nx29+BqbkU158wvDdd2L9VdN9g=","progress.js":"qWE5KTI64NBgRymPj+Njyzo794WcAg9Gy694NdH0PMg=","state-v2.js":"fBzrx2jh25T/M9S3HzMZuvFpZvPc3y0rijj3XwVHvog=","styles.css":"qIV9+fbLxMhaVUV9CgEsbEzcbXvOvxkHV7tMfOcQPac="};
-const OPTIONAL={"voice/manager.js":"kNmVleKexeO+2JTKpxuENV9R3oajmhxpFdEZYYevjQ0=","voice/store.js":"4jN4UlRAwcskE/BVndz9K7lQGHvTXEw+WF1W0zEEsLo=","voice/registry.js":"L6evrgrpKBCCL8NBakhReZYeL0jpprBoXOkoeYLxI14=","voice/engine.js":"nfJthmjrB1PDecZvW0Y0z1JjSBFrQ08CRCtwXNGvpuI=","voice/registry.json":"ld43mvoun2qxHsb6C0O+tUwZgcxX/e6/ujSk4m9okAc=","voice/notices.txt":"Ucmc0ad3V+I5Ur9saAzTsFHzDZfYLccRCAWhYL2C/Zw="};
-const PREFIX='spoken-en-'+self.registration.scope+'-',CACHE=PREFIX+RELEASE;
-const VOICES='spoken-voice-'+self.registration.scope;
-const url=p=>new URL(p,self.registration.scope).href,paths=Object.keys(ASSETS);
+const RELEASE='4ea029ed187229c01d46685fe1470300f2b5a774d14695f30cf7cf3391e24169';
+const ASSETS={"app.js":"eqZTb0XdLrH0HY6gp0ooUD+unyMNtQEJGuf7CpDxhgY=","credits.html":"pIAf8Q4vaBTErShEVvznXlANOpRX/acyTuFMKhZD1lA=","icons/icon-192.png":"13gVcqPXT3vZ4HVnnnRzzEkq4KTcC/qweuun7FZmz08=","icons/icon-512.png":"y5wR+oCLF7+sNPN8F//AFk1WcCE1Gfxz0KpptHi1OzQ=","icons/icon.svg":"pfu8cndmP3nHPIySI1hRN7pluNn+K7A2qOdxnTOk4tI=","index.html":"hgWtHsymL0QGIC7LYJ6QLbLJJAQuVIhksNF68rnRF1E=","manifest.webmanifest":"b6bd4CrBzPFE4r6ky8XSakta0B0g8JtI+JL1R0JJuUM=","packs.js":"s/5Msxow/X8Qay8KpMak6tfUfO7oDURMQ2Jq/SIEUnA=","packs/catalog.json":"CR20vvfdV7Z0POl3T9fTOoc5ZfMZMunQxtJy7sGpdro=","packs/overlays/en-IN--zh-Hans-CN.json":"WIqDNjPhQ5dk3iYwSYN5kp92TdC6KYystp2MfRifNZ0=","packs/overlays/ta-IN--en-IN.json":"77JW6Qwp5ljPFRl7Dy1eo7zRQeVJWvG0nGQbk5go2QA=","packs/targets/en-IN.json":"8hzwUoudkPkvTQIpHkQjow6qQPMuoVQii6ob+/pMKGQ=","packs/targets/zh-Hans-CN.json":"16M9vf35WB/HDGa04UJwfVDWk7Rd+wKVuHRlgAqWTh8=","packs/ui/ta-IN.json":"Nu1guaWk34e5LDbr3Nx29+BqbkU158wvDdd2L9VdN9g=","progress.js":"qWE5KTI64NBgRymPj+Njyzo794WcAg9Gy694NdH0PMg=","state-v2.js":"fBzrx2jh25T/M9S3HzMZuvFpZvPc3y0rijj3XwVHvog=","styles.css":"UU0TVfZ7AcG/ZKHhRMuVHOJiNHo8oW3X0FB4BGAl2Hg="};
+const OPTIONAL={"voice/manager.js":"/ZK9qfmRiAHNmwrEePS+TUeLaWf4/LuYfzCcaDLzM5s=","voice/store.js":"nVjTkmabUK1AFtSqV3ACYZeuWpPcjAbaXG1o+8ZHitg=","voice/registry.js":"L6evrgrpKBCCL8NBakhReZYeL0jpprBoXOkoeYLxI14=","voice/engine.js":"nfJthmjrB1PDecZvW0Y0z1JjSBFrQ08CRCtwXNGvpuI=","voice/registry.json":"ld43mvoun2qxHsb6C0O+tUwZgcxX/e6/ujSk4m9okAc=","voice/notices.txt":"Ucmc0ad3V+I5Ur9saAzTsFHzDZfYLccRCAWhYL2C/Zw="};
+const scope=self.registration.scope,PREFIX='spoken-en-'+scope+'-',CACHE=PREFIX+RELEASE,VOICES='spoken-voice-'+scope;
+const url=p=>new URL(p,scope).href,paths=Object.keys(ASSETS);
 const clips=async read=>{
 const audio=new Map();
 for(const p of paths.filter(p=>p.startsWith('packs/targets/'))){
@@ -49,8 +48,8 @@ for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)awai
 await self.clients.claim();
 })()));
 self.addEventListener('fetch',e=>{
-if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;
-const p=e.request.url.slice(self.registration.scope.length);
+const {method,url:href}=e.request;if(method!=='GET'||!href.startsWith(scope))return;
+const p=href.slice(scope.length);
 if(Object.hasOwn(OPTIONAL,p)){e.respondWith(optional(p).catch(()=>new Response('Voice unavailable',{status:503})));return;}
 if(/^voice-assets\/[a-f0-9]{64}$/.test(p))return;
 e.respondWith((async()=>{const cache=await caches.open(CACHE),r=await cache.match(e.request);if(r)return r;
@@ -58,6 +57,7 @@ return new Response('Offline',{status:503});
 })());
 });
 self.addEventListener('message',e=>{
-if(!['CACHE_STATUS','RETRY_CACHE'].includes(e.data?.type))return;
-e.waitUntil((e.data.type==='RETRY_CACHE'?cacheRelease():ready()).then(ok=>e.ports[0]?.postMessage({ready:ok})).catch(()=>e.ports[0]?.postMessage({ready:false})));
+if(e.data?.type==='ACTIVATE_UPDATE'){e.waitUntil(cacheRelease().then(ok=>ok&&self.skipWaiting()));return;}
+const type=e.data?.type;if(!['CACHE_STATUS','RETRY_CACHE'].includes(type))return;
+e.waitUntil((type==='RETRY_CACHE'?cacheRelease():ready()).then(ok=>e.ports[0]?.postMessage({ready:ok})).catch(()=>e.ports[0]?.postMessage({ready:false})));
 });

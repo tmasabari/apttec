@@ -131,7 +131,7 @@ export function wavBlob({audio,sampleRate}){
 function element(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e;}
 function button(text,fn){const b=element('button',text);b.type='button';b.className='small';b.onclick=fn;return b;}
 const size=n=>(n/1e6).toFixed(1)+' MB';
-export async function settings(panel,target,preview,stop){
+export async function settings(panel,target,preview,stop,notice){
   control?.abort();delete panel.dataset.installing;const scope=control=new AbortController();
   panel.replaceChildren();
   const status=element('p','Loading voice catalog…');status.setAttribute('role','status');status.className='fine';panel.append(status);
@@ -153,8 +153,8 @@ export async function settings(panel,target,preview,stop){
       if(current?.id===model.id&&model.speakers.some(s=>s.id===current.speaker))choices.value=current.speaker;
       row.append(choices);
       const plan=await planInstall(model,runtime),ready=existing&&fingerprint(existing.model,existing.runtime)===fingerprint(model,runtime)&&plan.bytes===0;if(scope.signal.aborted)return;
-      row.append(element('p',ready?'Installed · '+size(plan.assets.reduce((n,a)=>n+a.bytes,0)):size(plan.bytes)+' download'));
-      const action=button(ready?'Select voice':existing?'Repair / update voice':'Install voice',async()=>{
+      row.append(element('p',ready?'Installed · '+size(plan.assets.reduce((n,a)=>n+a.bytes,0)):size(plan.bytes)+' download'+(plan.partial?' remaining':'')));
+      const action=button(ready?'Select voice':existing?'Repair / update voice':plan.partial?'Resume download':'Install voice',async()=>{
         if(scope.signal.aborted||panel.dataset.installing)return;
         panel.dataset.installing="1";const disabled=[...panel.querySelectorAll('button:not(:disabled),select:not(:disabled)')];disabled.forEach(e=>e.disabled=true);const controller=new AbortController(),abort=()=>controller.abort();scope.signal.addEventListener('abort',abort,{once:true});action.disabled=true;cancelButton.hidden=false;cancelButton.disabled=false;
         cancelButton.onclick=abort;
@@ -174,18 +174,18 @@ export async function settings(panel,target,preview,stop){
           if(scope.signal.aborted||controller.signal.aborted)return;
           select(target,{id:model.id,speaker:choices.value});void warm(target,renderStatus);
           await settings(panel,target,preview,stop);
-        }catch(e){renderStatus(controller.signal.aborted?'Voice installation cancelled.':(e?.message||'Voice operation failed'));}
+        }catch(e){if(!scope.signal.aborted)await settings(panel,target,preview,stop,(controller.signal.aborted?'Voice installation cancelled.':(e?.name==='QuotaExceededError'?'Voice storage quota exceeded; free device space and resume.':e?.message||'Voice operation failed'))+' Verified parts are retained.');}
         finally{if(control===scope)delete panel.dataset.installing;disabled.forEach(e=>e.disabled=false);action.disabled=false;cancelButton.hidden=true;scope.signal.removeEventListener('abort',abort);}
       });
       const cancelButton=button('Cancel download',()=>{});cancelButton.hidden=true;
       row.append(action,cancelButton);
       if(ready)row.append(button('Preview',()=>{if(panel.dataset.installing)return;try{stop();select(target,{id:model.id,speaker:choices.value});preview();renderStatus('Preview requested: '+model.label);}catch(e){renderStatus((e?.message||'Voice operation failed'));}}),button('Stop preview',()=>{stop();renderStatus('Preview stopped.');}));
-      if(existing)row.append(button('Remove',async()=>{if(panel.dataset.installing)return;try{stop();release();await removeOrphans(model.id);if(selected(target)?.id===model.id)select(target,null);await settings(panel,target,preview,stop);}catch(e){renderStatus((e?.message||'Voice operation failed'));}}));
+      if(existing||plan.partial)row.append(button(existing?'Remove':'Discard partial download',async()=>{if(panel.dataset.installing)return;try{stop();release();await removeOrphans(model.id);if(selected(target)?.id===model.id)select(target,null);await settings(panel,target,preview,stop);}catch(e){renderStatus((e?.message||'Voice operation failed'));}}));
       panel.append(row);
     }
     if(!models.length)panel.append(element('p','No approved voice models for this target.'));
     const persistent=await navigator.storage?.persisted?.().catch(()=>false);
-    if(!scope.signal.aborted)status.textContent=(current?'Selected: '+(models.find(m=>m.id===current.id)?.label??'Unavailable voice'):'Device voice selected')+' · '+(persistent?'Persistent storage':'Browser-managed storage');
-    if(!scope.signal.aborted&&current)void warm(target,text=>renderStatus(text+' · '+(persistent?'Persistent storage':'Browser-managed storage')));
+    if(!scope.signal.aborted)status.textContent=notice??((current?'Selected: '+(models.find(m=>m.id===current.id)?.label??'Unavailable voice'):'Device voice selected')+' · '+(persistent?'Persistent storage':'Browser-managed storage'));
+    if(!scope.signal.aborted&&current&&!notice)void warm(target,text=>renderStatus(text+' · '+(persistent?'Persistent storage':'Browser-managed storage')));
   }catch(e){if(!scope.signal.aborted)status.textContent='Voice settings unavailable: '+(e?.message||'Voice operation failed');}
 }
