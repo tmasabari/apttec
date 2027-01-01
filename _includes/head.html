@@ -1,0 +1,164 @@
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f7f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101316" media="(prefers-color-scheme: dark)">
+
+  {% assign page_title = page.seo_title | default: page.title %}
+  {% if page.url == "/" %}
+    {% assign full_title = site.author | append: " — " | append: site.role | append: " | " | append: site.short_title %}
+  {% elsif page_title and page_title != "" %}
+    {% assign full_title = page_title | append: " | " | append: site.short_title %}
+  {% else %}
+    {% assign full_title = site.title %}
+  {% endif %}
+  {% assign page_desc = page.description | default: page.excerpt | default: site.description | strip_html | normalize_whitespace | truncate: 160 %}
+  {% assign canonical = page.url | replace: "index.html", "" | absolute_url %}
+  {% assign og_image = page.social_image | default: site.social_image | absolute_url %}
+
+  <title>{{ full_title | escape }}</title>
+  <meta name="description" content="{{ page_desc | escape }}">
+  <meta name="author" content="{{ site.author | escape }}">
+  <link rel="canonical" href="{{ canonical }}">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:site_name" content="{{ site.short_title | escape }}">
+  <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="{{ full_title | escape }}">
+  <meta property="og:description" content="{{ page_desc | escape }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:image" content="{{ og_image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Aptwork — Sabarinathan Arthanari, Enterprise AI &amp; Cloud Architect">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ full_title | escape }}">
+  <meta name="twitter:description" content="{{ page_desc | escape }}">
+  <meta name="twitter:image" content="{{ og_image }}">
+
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/images/aptwork-mark.svg' | relative_url }}">
+  <link rel="alternate" type="application/atom+xml" href="{{ '/feed.xml' | relative_url }}" title="{{ site.title | escape }}">
+
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('aptwork-theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="{{ '/assets/css/aptwork.css' | relative_url }}">
+  <script src="{{ '/assets/js/theme.js' | relative_url }}" defer></script>
+
+  {% if page.url == "/" %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "{{ '/' | absolute_url }}#website",
+        "url": "{{ '/' | absolute_url }}",
+        "name": {{ site.short_title | jsonify }},
+        "description": {{ site.description | jsonify }},
+        "inLanguage": "en-US",
+        "author": { "@id": "{{ '/' | absolute_url }}#person" }
+      },
+      {
+        "@type": "Person",
+        "@id": "{{ '/' | absolute_url }}#person",
+        "name": {{ site.author | jsonify }},
+        "jobTitle": {{ site.role | jsonify }},
+        "url": "{{ '/' | absolute_url }}",
+        "homeLocation": {
+          "@type": "Place",
+          "name": "Tamil Nadu, India"
+        },
+        "sameAs": [
+          "{{ site.linkedin_url }}",
+          "https://github.com/{{ site.github_username }}",
+          "{{ site.stackoverflow_url }}"
+        ],
+        "knowsAbout": [
+          "Enterprise Architecture",
+          "Cloud Architecture",
+          "Microsoft Azure",
+          ".NET and C#",
+          "Agentic AI Engineering",
+          "Local LLM Inference",
+          "Edge AI"
+        ],
+        "hasCredential": [
+          {
+            "@type": "EducationalOccupationalCredential",
+            "name": "Claude Certified Architect – Foundations"
+          },
+          {
+            "@type": "EducationalOccupationalCredential",
+            "name": "Gemini Enterprise Agent Development"
+          }
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Spoken English Micro-Trainer",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web (PWA, Offline-first)",
+        "url": "{{ '/SpokenEnglish/' | absolute_url }}",
+        "author": { "@id": "{{ '/' | absolute_url }}#person" },
+        "description": "Offline-first language learning progressive web app with Tamil and English interface options, speaking practice, and reusable multilingual curricula."
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "AzureBlobAdapter",
+        "codeRepository": "https://github.com/tmasabari/AzureBlobAdapter",
+        "programmingLanguage": "C#",
+        "license": "https://opensource.org/licenses/MIT",
+        "author": { "@id": "{{ '/' | absolute_url }}#person" }
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "AptTecReports",
+        "codeRepository": "https://github.com/tmasabari/AptTecReports",
+        "programmingLanguage": "JavaScript",
+        "license": "https://opensource.org/licenses/MIT",
+        "author": { "@id": "{{ '/' | absolute_url }}#person" }
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "Citron-RDNA4",
+        "codeRepository": "https://github.com/tmasabari/citron-rdna4",
+        "license": "https://opensource.org/licenses/MIT",
+        "author": { "@id": "{{ '/' | absolute_url }}#person" }
+      }
+    ]
+  }
+  </script>
+  {% elsif page.url == "/profile/" %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "url": "{{ canonical }}",
+    "name": {{ full_title | jsonify }},
+    "mainEntity": {
+      "@type": "Person",
+      "name": {{ site.author | jsonify }},
+      "jobTitle": {{ site.role | jsonify }},
+      "url": "{{ '/' | absolute_url }}",
+      "sameAs": [
+        "{{ site.linkedin_url }}",
+        "https://github.com/{{ site.github_username }}",
+        "{{ site.stackoverflow_url }}"
+      ]
+    }
+  }
+  </script>
+  {% endif %}
+</head>

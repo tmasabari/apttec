@@ -1,0 +1,145 @@
+{% case include.name %}
+{% when 'medirecord' %}
+<svg class="diagram-svg" viewBox="0 0 640 280" fill="none" role="img" aria-label="Concept pipeline showing scanned PDFs processed through local OCR and on-device inference into an encrypted local index with zero cloud upload">
+  <rect x="20" y="20" width="600" height="240" rx="12" class="dg-frame"/>
+  <text x="44" y="54" class="dg-kicker">ON-DEVICE BOUNDARY — NO CLOUD EGRESS</text>
+  <rect x="44" y="88" width="120" height="88" rx="8" class="dg-box"/>
+  <text x="104" y="126" text-anchor="middle" class="dg-title">Documents</text>
+  <text x="104" y="148" text-anchor="middle" class="dg-sub">Scans &amp; PDFs</text>
+
+  <path d="M166 132H198" class="dg-arrow" stroke-width="2"/>
+  <path d="M192 126L199 132L192 138" class="dg-arrow" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="202" y="88" width="118" height="88" rx="8" class="dg-box-accent"/>
+  <text x="261" y="126" text-anchor="middle" class="dg-title-accent">Local OCR</text>
+  <text x="261" y="148" text-anchor="middle" class="dg-sub">Text extraction</text>
+
+  <path d="M322 132H354" class="dg-arrow" stroke-width="2"/>
+  <path d="M348 126L355 132L348 138" class="dg-arrow" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="358" y="88" width="122" height="88" rx="8" class="dg-box-accent"/>
+  <text x="419" y="126" text-anchor="middle" class="dg-title-accent">Local LLM</text>
+  <text x="419" y="148" text-anchor="middle" class="dg-sub">Structured index</text>
+
+  <path d="M482 132H510" class="dg-arrow" stroke-width="2"/>
+  <path d="M504 126L511 132L504 138" class="dg-arrow" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="514" y="88" width="84" height="88" rx="8" class="dg-box"/>
+  <text x="556" y="126" text-anchor="middle" class="dg-title">Vault</text>
+  <text x="556" y="148" text-anchor="middle" class="dg-sub">On device</text>
+
+  <line x1="44" y1="210" x2="598" y2="210" class="dg-dashed" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <text x="44" y="236" class="dg-sub">Status: private release · public beta planned · no public download yet</text>
+</svg>
+{% when 'ai-engineering' %}
+<svg class="diagram-svg" viewBox="0 0 640 280" fill="none" role="img" aria-label="Agent-neutral engineering workflow moving through reusable skills, scoped context, policy guardrails, and independent verification">
+  <rect x="20" y="20" width="600" height="240" rx="12" class="dg-frame"/>
+  <text x="44" y="54" class="dg-kicker">AGENT-NEUTRAL WORKFLOW LAYERS</text>
+
+  <rect x="44" y="82" width="126" height="104" rx="8" class="dg-box"/>
+  <text x="60" y="108" class="dg-num">01</text>
+  <text x="60" y="138" class="dg-title">Skills</text>
+  <text x="60" y="160" class="dg-sub">Reusable task</text>
+  <text x="60" y="176" class="dg-sub">procedures</text>
+
+  <rect x="186" y="82" width="126" height="104" rx="8" class="dg-box"/>
+  <text x="202" y="108" class="dg-num">02</text>
+  <text x="202" y="138" class="dg-title">Context</text>
+  <text x="202" y="160" class="dg-sub">Scoped repo</text>
+  <text x="202" y="176" class="dg-sub">retrieval</text>
+
+  <rect x="328" y="82" width="126" height="104" rx="8" class="dg-box-accent"/>
+  <text x="344" y="108" class="dg-num-accent">03</text>
+  <text x="344" y="138" class="dg-title-accent">Policies</text>
+  <text x="344" y="160" class="dg-sub">Safety &amp; scope</text>
+  <text x="344" y="176" class="dg-sub">boundaries</text>
+
+  <rect x="470" y="82" width="126" height="104" rx="8" class="dg-box-accent"/>
+  <text x="486" y="108" class="dg-num-accent">04</text>
+  <text x="486" y="138" class="dg-title-accent">Verify</text>
+  <text x="486" y="160" class="dg-sub">Independent</text>
+  <text x="486" y="176" class="dg-sub">review gates</text>
+
+  <path d="M44 218H596" class="dg-dashed" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text x="44" y="240" class="dg-sub">Portable conventions independent of a single model or vendor</text>
+</svg>
+{% when 'azure-blob-adapter' %}
+<svg class="diagram-svg" viewBox="0 0 640 220" fill="none" role="img" aria-label="Adapter architecture bridging existing .NET System.IO application code through System.IO.Abstractions to Azure Blob Storage SDK v12 and Azure Data Lake Storage Gen2">
+  <rect x="16" y="16" width="608" height="188" rx="10" class="dg-frame"/>
+  <rect x="38" y="64" width="150" height="90" rx="8" class="dg-box"/>
+  <text x="113" y="102" text-anchor="middle" class="dg-title">.NET App Code</text>
+  <text x="113" y="124" text-anchor="middle" class="dg-sub">Framework &amp; Core</text>
+  <text x="113" y="140" text-anchor="middle" class="dg-sub">System.IO calls</text>
+
+  <path d="M190 109H224" class="dg-arrow" stroke-width="2"/>
+  <path d="M218 103L225 109L218 115" class="dg-arrow" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="228" y="50" width="184" height="118" rx="8" class="dg-box-accent"/>
+  <text x="320" y="86" text-anchor="middle" class="dg-kicker">ADAPTER (.NET STD 2.0)</text>
+  <text x="320" y="114" text-anchor="middle" class="dg-title-accent">AzureBlobAdapter</text>
+  <text x="320" y="138" text-anchor="middle" class="dg-sub">System.IO.Abstractions</text>
+  <text x="320" y="154" text-anchor="middle" class="dg-sub">IFile · IDirectory · IDrive</text>
+
+  <path d="M414 109H448" class="dg-arrow" stroke-width="2"/>
+  <path d="M442 103L449 109L442 115" class="dg-arrow" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="452" y="48" width="150" height="54" rx="8" class="dg-box"/>
+  <text x="527" y="73" text-anchor="middle" class="dg-title">Azure Blob v12</text>
+  <text x="527" y="90" text-anchor="middle" class="dg-sub">Containers &amp; streams</text>
+
+  <rect x="452" y="116" width="150" height="54" rx="8" class="dg-box"/>
+  <text x="527" y="141" text-anchor="middle" class="dg-title">ADLS Gen2</text>
+  <text x="527" y="158" text-anchor="middle" class="dg-sub">Hierarchical dirs</text>
+</svg>
+{% when 'apttec-reports' %}
+<svg class="diagram-svg" viewBox="0 0 640 220" fill="none" role="img" aria-label="Multi-tenant browser reporting flow where one static template host serves multiple web applications with client-side layout and print customization">
+  <rect x="16" y="16" width="608" height="188" rx="10" class="dg-frame"/>
+  <rect x="38" y="48" width="144" height="54" rx="8" class="dg-box"/>
+  <text x="110" y="73" text-anchor="middle" class="dg-title">Static Templates</text>
+  <text x="110" y="90" text-anchor="middle" class="dg-sub">Design-time HTML</text>
+
+  <rect x="38" y="118" width="144" height="54" rx="8" class="dg-box"/>
+  <text x="110" y="143" text-anchor="middle" class="dg-title">JSON / Grid APIs</text>
+  <text x="110" y="160" text-anchor="middle" class="dg-sub">Kendo / REST data</text>
+
+  <path d="M184 75L224 98" class="dg-arrow" stroke-width="2"/>
+  <path d="M184 145L224 122" class="dg-arrow" stroke-width="2"/>
+
+  <rect x="228" y="50" width="184" height="118" rx="8" class="dg-box-accent"/>
+  <text x="320" y="86" text-anchor="middle" class="dg-kicker">SHARED REPORTING SITE</text>
+  <text x="320" y="114" text-anchor="middle" class="dg-title-accent">AptTecReports</text>
+  <text x="320" y="138" text-anchor="middle" class="dg-sub">Layout · Table · WYSIWYG</text>
+  <text x="320" y="154" text-anchor="middle" class="dg-sub">Multi-tenant browser UI</text>
+
+  <path d="M414 109H448" class="dg-arrow" stroke-width="2"/>
+  <path d="M442 103L449 109L442 115" class="dg-arrow" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="452" y="64" width="150" height="90" rx="8" class="dg-box"/>
+  <text x="527" y="102" text-anchor="middle" class="dg-title">Browser Print</text>
+  <text x="527" y="124" text-anchor="middle" class="dg-sub">Per-user layouts</text>
+  <text x="527" y="140" text-anchor="middle" class="dg-sub">Reused across apps</text>
+</svg>
+{% when 'citron-rdna4' %}
+<svg class="diagram-svg" viewBox="0 0 640 310" fill="none" role="img" aria-label="Measured decode throughput comparison on a single AMD Radeon RX 9070 16 GiB GPU with Qwen4-35B-A3B IQ3_XXS: ordinary control 168.17 tok/s, 22K-input fixture 321.83 tok/s, matched synthetic speculative 535.75 tok/s, plus 22K-input prefill 3,903 tok/s">
+  <rect x="16" y="16" width="608" height="278" rx="10" class="dg-frame"/>
+  <text x="40" y="48" class="dg-kicker">PUBLIC BENCHMARK — RX 9070 16 GiB · QWEN4-35B-A3B IQ3_XXS</text>
+
+  <text x="40" y="86" class="dg-sub">Ordinary beta control (4,096 tok greedy baseline)</text>
+  <rect x="40" y="96" width="560" height="24" rx="4" class="dg-bar-track"/>
+  <rect x="40" y="96" width="166" height="24" rx="4" class="dg-bar-muted"/>
+  <text x="218" y="113" class="dg-mono">168.17 tok/s</text>
+
+  <text x="40" y="146" class="dg-sub">22K-input fixture decode (624 output tokens)</text>
+  <rect x="40" y="156" width="560" height="24" rx="4" class="dg-bar-track"/>
+  <rect x="40" y="156" width="318" height="24" rx="4" class="dg-bar-muted"/>
+  <text x="370" y="173" class="dg-mono">321.83 tok/s</text>
+
+  <text x="40" y="206" class="dg-sub">Experimental DFlash2/PF08 matched 4,096 tok (exact token match)</text>
+  <rect x="40" y="216" width="560" height="24" rx="4" class="dg-bar-track"/>
+  <rect x="40" y="216" width="530" height="24" rx="4" class="dg-bar-accent"/>
+  <text x="462" y="233" class="dg-mono-light">535.75 tok/s</text>
+
+  <line x1="40" y1="258" x2="600" y2="258" class="dg-dashed" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="40" y="279" class="dg-sub">22K-input prompt prefill: 3,903 tok/s · Workloads are qualified in repo benchmark.md</text>
+</svg>
+{% endcase %}
