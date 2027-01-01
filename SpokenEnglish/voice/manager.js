@@ -1,9 +1,9 @@
-import {compatible,registry,fingerprint} from './registry.js';
+import {compatible,registry,fingerprint,precisionLabel} from './registry.js';
 import {installModel,listModels,planInstall,removeOrphans} from './store.js';
 
-const key=target=>'spoken-voice:'+target.id;
-function selected(target){try{return JSON.parse(localStorage.getItem(key(target))||'null');}catch{return null;}}
-function select(target,value){if(value)localStorage.setItem(key(target),JSON.stringify(value));else localStorage.removeItem(key(target));}
+import {readDevice,updateDevice} from '../device-storage.js';
+async function selected(target){return (await readDevice()).voices[target.id];}
+async function select(target,value){await updateDevice(s=>{if(value)s.voices[target.id]=value;else delete s.voices[target.id];return s;});}
 let workerResources,pending,job=0,active,request=0,lifecycle=0,control,url,idleTimer,catalogPromise;
 const CACHE_LIMIT=1048576,cache=new Map();
 let cachedBytes=0;
@@ -63,12 +63,12 @@ function send(resource,data){
 }
 async function ensure(target){
   if(document.hidden)throw Error('Voice paused while hidden');
-  const value=selected(target);if(!value)return null;
-  const epoch=lifecycle,reg=await catalog();
+  const epoch=lifecycle,value=await selected(target);if(!value||lifecycle!==epoch)return null;
+  const reg=await catalog();
   if(lifecycle!==epoch)throw Error('Voice cancelled');
   const model=compatible(reg,target).find(m=>m.id===value.id&&m.approved&&m.speakers.some(s=>s.id===value.speaker));
   if(!model)throw Error('Voice no longer approved');
-  if(document.hidden||JSON.stringify(selected(target))!==JSON.stringify(value))throw Error('Voice cancelled');
+  if(JSON.stringify(await selected(target))!==JSON.stringify(value)||document.hidden||lifecycle!==epoch)throw Error('Voice cancelled');
   const runtime=reg.runtimes.get(model.runtime),signature=JSON.stringify([fingerprint(model,runtime),target.id,target.revision]);
   // One single-flight setup shared by selection, Preview and Listen.
   if(active?.signature!==signature){
@@ -83,11 +83,11 @@ async function ensure(target){
   }
   const session=active;
   await session.ready;
-  if(active!==session||document.hidden||JSON.stringify(selected(target))!==JSON.stringify(value))throw Error('Voice cancelled');
+  if(JSON.stringify(await selected(target))!==JSON.stringify(value)||active!==session||document.hidden)throw Error('Voice cancelled');
   touch();return {session,value};
 }
 export async function warm(target,report=()=>{},card){
-  if(document.hidden||!selected(target))return;
+  if(document.hidden)return;
   const ticket=request;
   report('Preparing voice…');
   try{
@@ -109,9 +109,9 @@ function produce({session,value},target,card){
   session.inflight={key:cacheKey,promise};return promise;
 }
 export async function synthesize(target,card){
-  const value=selected(target);if(!value)return null;
-  const ticket=++request,prepared=await ensure(target);
-  if(!prepared||prepared.session!==active||JSON.stringify(selected(target))!==JSON.stringify(value)||document.hidden||request!==ticket)throw Error('Voice cancelled');
+  const ticket=++request,value=await selected(target);if(!value||ticket!==request)return null;
+  const prepared=await ensure(target);
+  if(!prepared||JSON.stringify(await selected(target))!==JSON.stringify(value)||prepared.session!==active||document.hidden||request!==ticket)throw Error('Voice cancelled');
   const result=await produce(prepared,target,card);
   if(request!==ticket||prepared.session!==active)throw Error('Voice cancelled');
   return result;
@@ -138,22 +138,23 @@ export async function settings(panel,target,preview,stop,notice){
   try{
     const reg=await catalog();if(scope.signal.aborted)return;
     const models=compatible(reg,target),installed=await listModels();if(scope.signal.aborted)return;
-    const current=selected(target);status.textContent='Speech for '+target.label;
-    const device=button('Use device voice',()=>{if(panel.dataset.installing)return;try{stop();release();select(target,null);renderStatus('Device voice selected.');}catch(e){renderStatus((e?.message||'Voice operation failed'));}});
+    const current=await selected(target),checked=new Map();if(scope.signal.aborted)return;status.textContent='Speech for '+target.label;
+    const device=button('Use device voice',async()=>{if(panel.dataset.installing)return;try{stop();release();await select(target,null);renderStatus('Device voice selected.');}catch(e){renderStatus((e?.message||'Voice operation failed'));}});
     const renderStatus=text=>{if(!scope.signal.aborted)status.textContent=text;};
     panel.append(device);
     for(const model of models){
       const row=element('div');row.className='voice-row';row.append(element('p',model.label+' · '+model.license));
+      if(model.precision)row.append(element('p',precisionLabel(model.precision)));
       if(!model.approved){row.append(element('p','Pending model and pronunciation approval; installation unavailable.'));panel.append(row);continue;}
       if(model.releaseTier==='experimental-beta')row.append(element('p','Experimental voice: physical phone testing pending. Playback or performance may vary; you can switch back to device voice.'));
       if(model.ownerOverride)row.append(element('p','Owner-authorized preview: pronunciation, speaker-rights and browser/performance reviews are incomplete. See Credits & licenses.'));
       const runtime=reg.runtimes.get(model.runtime),existing=installed.find(x=>x.id===model.id);
-      const choices=element('select');choices.setAttribute('aria-label',model.label+' voice');
+      const choices=element('select');choices.setAttribute('aria-label',model.label+' '+precisionLabel(model.precision)+' voice');
       for(const s of model.speakers)choices.add(new Option(s.label,s.id));
       if(current?.id===model.id&&model.speakers.some(s=>s.id===current.speaker))choices.value=current.speaker;
       row.append(choices);
-      const plan=await planInstall(model,runtime),ready=existing&&fingerprint(existing.model,existing.runtime)===fingerprint(model,runtime)&&plan.bytes===0;if(scope.signal.aborted)return;
-      row.append(element('p',ready?'Installed · '+size(plan.assets.reduce((n,a)=>n+a.bytes,0)):size(plan.bytes)+' download'+(plan.partial?' remaining':'')));
+      const plan=await planInstall(model,runtime,checked),ready=existing&&fingerprint(existing.model,existing.runtime)===fingerprint(model,runtime)&&plan.bytes===0;if(scope.signal.aborted)return;
+      row.append(element('p',ready?'Installed · '+size(plan.assets.reduce((n,a)=>n+a.bytes,0)):size(plan.bytes)+' download'+(plan.partial?' remaining':'')+' · '+size(plan.storageBytes)+' additional storage'));
       const action=button(ready?'Select voice':existing?'Repair / update voice':plan.partial?'Resume download':'Install voice',async()=>{
         if(scope.signal.aborted||panel.dataset.installing)return;
         panel.dataset.installing="1";const disabled=[...panel.querySelectorAll('button:not(:disabled),select:not(:disabled)')];disabled.forEach(e=>e.disabled=true);const controller=new AbortController(),abort=()=>controller.abort();scope.signal.addEventListener('abort',abort,{once:true});action.disabled=true;cancelButton.hidden=false;cancelButton.disabled=false;
@@ -172,20 +173,20 @@ export async function settings(panel,target,preview,stop,notice){
             await installModel(model,runtime,{signal:controller.signal,onProgress:(n,total)=>renderStatus('Downloading '+size(n)+' / '+size(total))});
           }
           if(scope.signal.aborted||controller.signal.aborted)return;
-          select(target,{id:model.id,speaker:choices.value});void warm(target,renderStatus);
-          await settings(panel,target,preview,stop);
+          await select(target,{id:model.id,speaker:choices.value});
+          if(!scope.signal.aborted)await settings(panel,target,preview,stop);
         }catch(e){if(!scope.signal.aborted)await settings(panel,target,preview,stop,(controller.signal.aborted?'Voice installation cancelled.':(e?.name==='QuotaExceededError'?'Voice storage quota exceeded; free device space and resume.':e?.message||'Voice operation failed'))+' Verified parts are retained.');}
         finally{if(control===scope)delete panel.dataset.installing;disabled.forEach(e=>e.disabled=false);action.disabled=false;cancelButton.hidden=true;scope.signal.removeEventListener('abort',abort);}
       });
       const cancelButton=button('Cancel download',()=>{});cancelButton.hidden=true;
       row.append(action,cancelButton);
-      if(ready)row.append(button('Preview',()=>{if(panel.dataset.installing)return;try{stop();select(target,{id:model.id,speaker:choices.value});preview();renderStatus('Preview requested: '+model.label);}catch(e){renderStatus((e?.message||'Voice operation failed'));}}),button('Stop preview',()=>{stop();renderStatus('Preview stopped.');}));
-      if(existing||plan.partial)row.append(button(existing?'Remove':'Discard partial download',async()=>{if(panel.dataset.installing)return;try{stop();release();await removeOrphans(model.id);if(selected(target)?.id===model.id)select(target,null);await settings(panel,target,preview,stop);}catch(e){renderStatus((e?.message||'Voice operation failed'));}}));
+      if(ready)row.append(button('Preview',async()=>{if(panel.dataset.installing)return;try{stop();await select(target,{id:model.id,speaker:choices.value});if(scope.signal.aborted)return;preview();renderStatus('Preview requested: '+model.label+' · '+precisionLabel(model.precision));}catch(e){renderStatus((e?.message||'Voice operation failed'));}}),button('Stop preview',()=>{stop();renderStatus('Preview stopped.');}));
+      if(existing||plan.partial)row.append(button(existing?'Remove':'Discard partial download',async()=>{if(panel.dataset.installing)return;try{stop();release();await removeOrphans(model.id);await updateDevice(s=>{if(s.voices[target.id]?.id===model.id)delete s.voices[target.id];return s;});if(!scope.signal.aborted)await settings(panel,target,preview,stop);}catch(e){renderStatus((e?.message||'Voice operation failed'));}}));
       panel.append(row);
     }
     if(!models.length)panel.append(element('p','No approved voice models for this target.'));
     const persistent=await navigator.storage?.persisted?.().catch(()=>false);
-    if(!scope.signal.aborted)status.textContent=notice??((current?'Selected: '+(models.find(m=>m.id===current.id)?.label??'Unavailable voice'):'Device voice selected')+' · '+(persistent?'Persistent storage':'Browser-managed storage'));
-    if(!scope.signal.aborted&&current&&!notice)void warm(target,text=>renderStatus(text+' · '+(persistent?'Persistent storage':'Browser-managed storage')));
+    if(!scope.signal.aborted)status.textContent=notice??((current?'Selected: '+(models.find(m=>m.id===current.id)?.label??'Unavailable voice')+' · '+precisionLabel(models.find(m=>m.id===current.id)?.precision??''):'Device voice selected')+' · '+(persistent?'Persistent storage':'Browser-managed storage'));
+    if(!scope.signal.aborted&&current&&!notice)void warm(target,text=>renderStatus(text+' · '+precisionLabel(models.find(m=>m.id===current.id)?.precision??'')+' · '+(persistent?'Persistent storage':'Browser-managed storage')));
   }catch(e){if(!scope.signal.aborted)status.textContent='Voice settings unavailable: '+(e?.message||'Voice operation failed');}
 }

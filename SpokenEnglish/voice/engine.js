@@ -92,11 +92,16 @@ async function release(){if(active){for(const session of Object.values(active.se
 async function loadEngine(runtime){
   if(engine?.id===runtime.id)return engine.ort;
   if(engine)throw Error('Runtime changed; restart worker');
-  const makeURL=async role=>{const b=await getAsset(pick(runtime.assets,role));const url=URL.createObjectURL(new Blob([b],{type:pick(runtime.assets,role).mime}));return url;};
-  const js=await makeURL('js'),mjs=await makeURL('glue'),wasm=await makeURL('wasm');
-  const ort=await import(js);
-  ort.env.wasm.numThreads=globalThis.crossOriginIsolated?Math.min(runtime.threads??1,navigator.hardwareConcurrency||1):1;ort.env.wasm.simd=runtime.simd??'fixed';ort.env.wasm.proxy=false;ort.env.wasm.initTimeout=30000;ort.env.wasm.wasmPaths={mjs,wasm};
-  ort.env.debug=false;ort.env.logLevel='warning';engine={id:runtime.id,ort};return ort;
+  const urls=[];
+  const makeURL=async role=>{const a=pick(runtime.assets,role),b=await getAsset(a);const url=URL.createObjectURL(new Blob([b],{type:a.mime}));urls.push(url);return url;};
+  try{
+    const js=await makeURL('js'),mjs=await makeURL('glue'),wasm=await makeURL('wasm');
+    const ort=await import(js);
+    // Dynamic import is resolved; no need to retain the JS Blob itself.
+    URL.revokeObjectURL(js);urls.shift();
+    ort.env.wasm.numThreads=globalThis.crossOriginIsolated?Math.min(runtime.threads??1,navigator.hardwareConcurrency||1):1;ort.env.wasm.simd=runtime.simd??'fixed';ort.env.wasm.proxy=false;ort.env.wasm.initTimeout=30000;ort.env.wasm.wasmPaths={mjs,wasm};
+    ort.env.debug=false;ort.env.logLevel='warning';engine={id:runtime.id,ort,urls};return ort;
+  }catch(e){urls.forEach(u=>URL.revokeObjectURL(u));throw e;}
 }
 async function prepare(model,runtime,target,timing){
   const signature=fingerprint(model,runtime);
@@ -118,6 +123,8 @@ async function prepare(model,runtime,target,timing){
     const inputs=await json(model.assets,'input'),cfg=await json(model.assets,'config');
     if(inputs.schemaVersion!==1||inputs.targetId!==target.id||inputs.targetRevision!==target.revision)throw Error('Voice inputs do not match this curriculum');
     for(const role of ['encoder','decoder','vocoder'])sessions[role]=await ort.InferenceSession.create(await bytes(model.assets,role),{executionProviders:['wasm'],graphOptimizationLevel:model.profile?.graph??'all',enableCpuMemArena:model.profile?.arena??true,enableMemPattern:model.profile?.pattern??true});
+    // The single-thread runtime is initialized after its sessions are created.
+    if(ort.env.wasm.numThreads===1){engine.urls.forEach(u=>URL.revokeObjectURL(u));engine.urls.length=0;}
     if(timing)timing.sessions=performance.now()-start;
     active={signature,ort,sessions,inputs,cfg,model};return active;
   }catch(e){for(const s of Object.values(sessions))await s.release();throw e;}

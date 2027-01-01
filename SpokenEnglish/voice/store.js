@@ -46,35 +46,52 @@ export async function getAsset(asset){
   const whole=await cached(asset);
   if(whole)return whole;
   if(!asset.parts)throw Error('Voice assets missing or corrupt; reinstall explicitly');
-  const parts=[];
+  const bytes=new Uint8Array(asset.bytes);let offset=0;
   for(const part of asset.parts){
     const value=await cached(part);
     if(!value)throw Error('Voice assets missing or corrupt; reinstall explicitly');
-    parts.push(value);
+    bytes.set(new Uint8Array(value),offset);offset+=value.byteLength;
   }
-  return verified(await new Blob(parts).arrayBuffer(),asset);
+  return verified(bytes.buffer,asset);
 }
 export function modelAssets(model,runtime){return [...runtime.assets,...model.assets];}
 const partialKey=id=>'download:'+id;
 const unique=assets=>[...new Map(assets.map(a=>[a.sha256,a])).values()];
-export async function planInstall(model,runtime){
+export async function planInstall(model,runtime,checked=new Map()){
+  const present=async a=>{if(!checked.has(a.sha256))checked.set(a.sha256,!!await cached(a));return checked.get(a.sha256);};
   const assets=unique(modelAssets(model,runtime)),missing=new Map(),refs=new Map();
   for(const asset of assets){
     // Retain existing full graphs from the earlier all-or-nothing installer.
-    if(asset.parts&&await cached(asset)){refs.set(asset.sha256,asset);continue;}
+    if(asset.parts&&await present(asset)){refs.set(asset.sha256,asset);continue;}
     for(const part of asset.parts??[asset]){
       if(refs.has(part.sha256))continue;
       refs.set(part.sha256,part);
-      if(!await cached(part))missing.set(part.sha256,part);
+      if(!await present(part))missing.set(part.sha256,part);
     }
   }
   const files=[...refs.values()],needed=[...missing.values()];
-  return {assets,files,missing:needed,bytes:needed.reduce((n,a)=>n+a.bytes,0),
+  return {assets,files,missing:needed,bytes:needed.reduce((n,a)=>n+(a.transfer?.bytes??a.bytes),0),storageBytes:needed.reduce((n,a)=>n+a.bytes,0),
     partial:!!await readStore('models',partialKey(model.id))};
 }
 const networkError=message=>Object.assign(Error(message),{retryable:true});
 const checkSignal=signal=>signal?.throwIfAborted();
+// Bound both transmitted and decoded sizes; hash each before committing raw bytes.
+async function decodePart(buffer,asset,signal){
+  if(!asset.transfer)return buffer;
+  if(typeof DecompressionStream!=='function')throw Error('Compressed voice downloads require a newer browser; device voice remains available');
+  const reader=new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const result=new Uint8Array(asset.bytes);let offset=0;
+  try{
+    for(;;){checkSignal(signal);const {done,value}=await reader.read();if(done)break;
+      if(offset+value.length>result.length)throw Error('Decoded voice part exceeds approved size');
+      result.set(value,offset);offset+=value.length;
+    }
+    if(offset!==result.length)throw Error('Decoded voice part size mismatch');
+    checkSignal(signal);return verified(result.buffer,asset);
+  }finally{try{await reader.cancel();}catch{}}
+}
 async function downloadOnce(asset,signal){
+  const transfer=asset.transfer??asset;
   checkSignal(signal);
   const controller=new AbortController(),cancel=()=>controller.abort(signal.reason);
   signal?.addEventListener('abort',cancel,{once:true});
@@ -83,26 +100,26 @@ async function downloadOnce(asset,signal){
   touch();
   try{
     let response;
-    try{response=await fetch(asset.url,{signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});}
+    try{response=await fetch(transfer.url,{signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});}
     catch{checkSignal(signal);throw networkError('Voice download connection interrupted or timed out');}
     if(!response.ok){
       const message='Voice download failed (HTTP '+response.status+')';
       throw response.status===408||response.status===429||response.status>=500?networkError(message):Error(message);
     }
     if(!response.body)throw networkError('Voice download response missing');
-    const bytes=new Uint8Array(asset.bytes);
+    const bytes=new Uint8Array(transfer.bytes);
     reader=response.body.getReader();let received=0;
     for(;;){
       let next;
       try{next=await reader.read();}catch{checkSignal(signal);throw networkError('Voice download connection interrupted or timed out');}
       if(next.done)break;
       touch();
-      if(received+next.value.length>asset.bytes)throw Error('Voice asset exceeds approved size');
+      if(received+next.value.length>transfer.bytes)throw Error('Voice asset exceeds approved size');
       bytes.set(next.value,received);received+=next.value.length;
     }
     checkSignal(signal);
-    if(received!==asset.bytes)throw networkError('Voice download ended before the part was complete');
-    return verified(bytes.buffer,asset);
+    if(received!==transfer.bytes)throw networkError('Voice download ended before the part was complete');
+    await verified(bytes.buffer,transfer);return await decodePart(bytes.buffer,asset,signal);
   }finally{
     clearTimeout(timer);signal?.removeEventListener('abort',cancel);
     if(reader)try{await reader.cancel();}catch{}
@@ -145,10 +162,10 @@ function withDownload(tx,key,token,abort,fn){
   };
 }
 export async function installModel(model,runtime,{signal,onProgress=()=>{},storage=globalThis.navigator?.storage}={}){
-  const {assets,files,missing,bytes}=await planInstall(model,runtime);
+  const {assets,files,missing,bytes,storageBytes}=await planInstall(model,runtime);
   checkSignal(signal);
   const estimate=await storage?.estimate?.().catch(()=>null);
-  if(estimate?.quota!=null&&estimate?.usage!=null&&estimate.quota-estimate.usage<bytes)throw Error('Insufficient storage for voice');
+  if(estimate?.quota!=null&&estimate?.usage!=null&&estimate.quota-estimate.usage<storageBytes)throw Error('Insufficient storage for voice');
   const key=partialKey(model.id),token=crypto.randomUUID();
   // Protect both legacy full graphs and parts, since a concurrent cleanup
   // may run between planning, downloading and final commit.
@@ -160,7 +177,7 @@ export async function installModel(model,runtime,{signal,onProgress=()=>{},stora
     checkSignal(signal);
     const buffer=await cached(part)??await downloadPart(part,signal);
     await mutate(['files','models'],(tx,abort)=>withDownload(tx,key,token,abort,()=>tx.objectStore('files').put(buffer,part.sha256)),signal);
-    completed+=part.bytes;onProgress(completed,bytes);
+    completed+=part.transfer?.bytes??part.bytes;onProgress(completed,bytes);
   }
   // Verify aggregate SHA-256 one logical asset at a time (bounded memory),
   // never store duplicate full buffers. Strictly validate before publishing.
