@@ -2,114 +2,417 @@
 layout: default
 title: MediRecord
 permalink: /medirecord/
-description: Private, offline-first medical document organizer for Android. Organize prescriptions, lab reports and medical histories on your device.
+description: Private, offline-first medical document organizer for Android. Organize prescriptions, lab reports, and per-patient histories on your device.
 ---
 
 <style>
-.mr-page { --mr-ink:#142a32; --mr-muted:#52666b; --mr-teal:#066964; --mr-mint:#dff5ee; --mr-line:#dce8e5; color:var(--mr-ink); }
-.mr-page .mr-hero { background:linear-gradient(135deg,#102d35 0%,#124d4e 58%,#0f6861 100%); color:#fff; border-radius:24px; padding:clamp(28px,6vw,64px); margin:18px 0 34px; position:relative; overflow:hidden; }
-.mr-page .mr-hero:after { content:""; position:absolute; width:280px;height:280px;border:1px solid rgba(255,255,255,.16);border-radius:50%;right:-90px;top:-100px;box-shadow:0 0 0 34px rgba(255,255,255,.04),0 0 0 70px rgba(255,255,255,.03);pointer-events:none; }
-.mr-page .mr-eyebrow { text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:700;color:#a8eee0; }
-.mr-page .mr-hero h1 { color:#fff; font-size:clamp(2.1rem,6vw,3.6rem);line-height:1.06;letter-spacing:-.04em;margin:.65rem 0 1rem; }
-.mr-page .mr-hero p { color:#e1f3ef;font-size:1.12rem;max-width:660px;margin-bottom:0; }
-.mr-page .mr-actions { display:flex;flex-wrap:wrap;gap:12px;margin-top:26px; }
-.mr-page .mr-button { display:inline-block;padding:12px 18px;border-radius:999px;background:#fff;color:#12363a!important;font-weight:700;text-decoration:none; }
-.mr-page .mr-button.alt { background:transparent;color:#fff!important;border:1px solid rgba(255,255,255,.65); }
-.mr-page .mr-button:hover { background:#e8f6f2; }
-.mr-page .mr-button.alt:hover { background:rgba(255,255,255,.12); }
-.mr-page a:focus-visible { outline:3px solid var(--mr-teal);outline-offset:3px;border-radius:4px; }
-.mr-page .mr-hero a:focus-visible,.mr-page .mr-final a:focus-visible { outline:3px solid #a8eee0;outline-offset:3px; }
-.mr-page .mr-proof { list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 42px; }
-.mr-page .mr-proof li,.mr-page .mr-card { border:1px solid var(--mr-line);border-radius:16px;padding:18px;background:#fff; }
-.mr-page .mr-proof strong { display:block;font-size:1rem;color:var(--mr-ink); }
-.mr-page .mr-proof span { color:var(--mr-muted);font-size:.86rem; }
-.mr-page h2 { color:var(--mr-ink);font-size:1.8rem;letter-spacing:-.025em;margin:42px 0 10px; }
-.mr-page .mr-lead { color:var(--mr-muted);font-size:1.05rem;max-width:760px; }
-.mr-page .mr-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0; }
-.mr-page .mr-card .mr-icon { width:38px;height:38px;display:grid;place-items:center;background:var(--mr-mint);border-radius:12px;color:var(--mr-teal);font-size:1.2rem;font-weight:800;margin-bottom:12px; }
-.mr-page .mr-card h3 { margin:0 0 7px;font-size:1.08rem;color:var(--mr-ink); }
-.mr-page .mr-card p { margin:0;color:var(--mr-muted); }
-.mr-page .mr-steps { counter-reset:mr;list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0; }
-.mr-page .mr-step { border-top:3px solid var(--mr-teal);padding:16px 14px;background:#f5faf8;border-radius:0 0 14px 14px; }
-.mr-page .mr-step:before { counter-increment:mr;content:"0" counter(mr);display:block;color:var(--mr-teal);font-weight:800;font-size:.8rem;margin-bottom:10px; }
-.mr-page .mr-step h3 { margin:0 0 7px;font-size:1.08rem;color:var(--mr-ink); }
-.mr-page .mr-step p { margin:0;color:var(--mr-muted); }
-.mr-page .mr-note { background:#f1f8f6;border:1px solid var(--mr-line);border-radius:16px;padding:20px;margin:22px 0;color:var(--mr-muted); }
-.mr-page .mr-note strong { color:var(--mr-ink); }
-.mr-page .mr-final { background:#102d35;color:#fff;border-radius:20px;padding:clamp(22px,4vw,28px);margin:42px 0 16px; }
-.mr-page .mr-final h2 { color:#fff;margin:0 0 8px; }
-.mr-page .mr-final p { color:#d6e9e5;margin-bottom:0; }
-.mr-page .mr-footer-note { color:var(--mr-muted);font-size:.9rem;margin:0; }
-.mr-page a { color:var(--mr-teal); }
-@media(max-width:700px) { .mr-page .mr-proof{grid-template-columns:repeat(2,minmax(0,1fr));}.mr-page .mr-grid,.mr-page .mr-steps{grid-template-columns:1fr;} }
-@media(max-width:420px) { .mr-page .mr-proof{grid-template-columns:1fr;} }
+  /* Page-scoped layout helpers built solely on Aptwork design-system tokens */
+  .mr-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.9rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .mr-proof {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .mr-proof li {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .mr-proof strong {
+    display: block;
+    font-size: 0.96rem;
+    color: var(--ink);
+    margin-bottom: 0.15rem;
+  }
+
+  .mr-proof span {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  .mr-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .mr-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.4rem 1.5rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .mr-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--badge-production-border);
+    margin-bottom: 0.9rem;
+  }
+
+  .mr-card h3,
+  .mr-step h3 {
+    font-size: 1.05rem;
+    margin: 0 0 0.45rem;
+    color: var(--ink);
+  }
+
+  .mr-card p,
+  .mr-step p {
+    font-size: 0.95rem;
+    color: var(--ink-secondary);
+    margin: 0;
+  }
+
+  .mr-diagram-card {
+    margin: 2rem 0 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+
+  .mr-diagram-card .card-media--diagram {
+    border-bottom: 0;
+    background: var(--surface-lab);
+  }
+
+  .mr-steps {
+    counter-reset: mr-step;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .mr-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.35rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .mr-step::before {
+    counter-increment: mr-step;
+    content: "0" counter(mr-step);
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 0.55rem;
+  }
+
+  .mr-notice {
+    background: var(--surface);
+    border: 1px solid var(--badge-planned-border);
+    border-left: 3px solid var(--badge-planned-fg);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.2rem;
+    margin-top: 1.75rem;
+    font-size: 0.94rem;
+    color: var(--ink-secondary);
+    max-width: 74ch;
+  }
+
+  .mr-notice strong {
+    color: var(--ink);
+  }
+
+  .mr-hardware-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-card);
+    max-width: 76ch;
+  }
+
+  .mr-hardware-card p {
+    margin: 0 0 1rem;
+    color: var(--ink-secondary);
+  }
+
+  .mr-footer-note {
+    margin: 1.5rem 0 0;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 767px) {
+    .mr-proof {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mr-grid,
+    .mr-steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 420px) {
+    .mr-proof {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 </style>
 
-<div class="mr-page">
-  <section class="mr-hero" aria-labelledby="mr-hero-title">
-    <div class="mr-eyebrow">AptTec · Private health records, kept personal</div>
-    <h1 id="mr-hero-title">Your medical paperwork.<br>Organized on your device.</h1>
-    <p>MediRecord helps you turn prescriptions, lab reports and other medical papers into a searchable personal history — without sending your health documents to a cloud service.</p>
-    <div class="mr-actions">
-      <a class="mr-button" href="mailto:tamilsabari@gmail.com?subject=MediRecord%20private%20preview">Ask about private access <span aria-hidden="true">↗</span></a>
-      <a class="mr-button alt" href="#how-it-works">How it works</a>
+<section class="hero" aria-labelledby="mr-hero-title">
+  <div class="container">
+    <nav class="back-nav" aria-label="Breadcrumb">
+      <a href="{{ '/#products' | relative_url }}">← Back to Featured Products</a>
+    </nav>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="mr-badge-row">
+          <span class="status-badge status-badge--planned">Controlled private access</span>
+          <span class="card-class">Independent AI Product</span>
+        </div>
+        <h1 id="mr-hero-title" class="hero-title">Your medical paperwork. Organized on your device.</h1>
+        <p class="hero-lead">
+          MediRecord helps turn printed prescriptions, lab reports, and discharge summaries into a searchable per-patient history — without uploading health documents to a cloud service.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="{{ site.linkedin_url }}" rel="noopener noreferrer">Ask about private access <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-secondary" href="#how-it-works">How it works <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+
+      <aside class="hero-summary" aria-label="MediRecord at a glance">
+        <p class="hero-summary-label">Product snapshot</p>
+        <dl class="hero-facts">
+          <div>
+            <dt>Platform</dt>
+            <dd>Android-first · Everyday hardware</dd>
+          </div>
+          <div>
+            <dt>Languages</dt>
+            <dd>English &amp; Tamil printed text</dd>
+          </div>
+          <div>
+            <dt>Data Model</dt>
+            <dd>On-device · Encrypted local vault</dd>
+          </div>
+          <div>
+            <dt>Distribution</dt>
+            <dd>Private access · No public APK download</dd>
+          </div>
+        </dl>
+      </aside>
     </div>
-  </section>
 
-  <ul class="mr-proof" aria-label="Key highlights">
-    <li><strong>Offline-first</strong><span>Designed to work on-device</span></li>
-    <li><strong>Android-first</strong><span>Built for everyday phones</span></li>
-    <li><strong>English + Tamil</strong><span>Printed document extraction</span></li>
-    <li><strong>You stay in control</strong><span>Share only when you choose</span></li>
-  </ul>
+    <ul class="mr-proof" aria-label="Key highlights">
+      <li><strong>Offline-first</strong><span>Designed to run fully on-device</span></li>
+      <li><strong>Android-first</strong><span>Built for everyday phones</span></li>
+      <li><strong>English + Tamil</strong><span>Printed document extraction</span></li>
+      <li><strong>You stay in control</strong><span>Share only when you choose</span></li>
+    </ul>
+  </div>
+</section>
 
-  <section id="features" aria-labelledby="mr-features-title">
-    <h2 id="mr-features-title">Less paperwork. More clarity.</h2>
-    <p class="mr-lead">Medical information is often scattered across paper prescriptions, test results and discharge summaries. MediRecord brings those documents together into a personal, per-patient record that you can review and find when you need it.</p>
+<section class="band" id="features" aria-labelledby="mr-features-title">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-kicker">01 · Core Workflow</p>
+      <h2 id="mr-features-title" class="section-title">Less paperwork. More clarity.</h2>
+      <p class="section-desc">
+        Medical information is often scattered across paper prescriptions, test results, and discharge summaries. MediRecord brings those documents together into a personal, per-patient record that stays reviewable and findable on the device.
+      </p>
+    </div>
 
     <div class="mr-grid">
-      <article class="mr-card"><div class="mr-icon" aria-hidden="true">▤</div><h3>Capture medical documents</h3><p>Photograph printed prescriptions, lab reports and other medical documents directly from your Android phone.</p></article>
-      <article class="mr-card"><div class="mr-icon" aria-hidden="true">文</div><h3>Read English and Tamil print</h3><p>Extract printed text on the device. Review the result and correct details before saving them.</p></article>
-      <article class="mr-card"><div class="mr-icon" aria-hidden="true">⌕</div><h3>Build a searchable history</h3><p>Keep records organized by person and find previous documents without searching through paper files.</p></article>
-      <article class="mr-card"><div class="mr-icon" aria-hidden="true">↗</div><h3>Share on your terms</h3><p>Keep records private by default. When needed, share explicitly through the Android system share sheet.</p></article>
-    </div>
-  </section>
+      <article class="card mr-card">
+        <div class="mr-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="18" rx="2"/>
+            <line x1="8" y1="8" x2="16" y2="8"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+            <line x1="8" y1="16" x2="12" y2="16"/>
+          </svg>
+        </div>
+        <h3>Capture medical documents</h3>
+        <p>Photograph printed prescriptions, lab reports, and other medical documents directly from your Android phone.</p>
+      </article>
 
-  <section id="privacy" aria-labelledby="mr-privacy-title">
-    <h2 id="mr-privacy-title">Designed around privacy</h2>
-    <p class="mr-lead">Health documents are personal. MediRecord is built around a simple principle: your records should remain under your control.</p>
+      <article class="card mr-card">
+        <div class="mr-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 8h14"/>
+            <path d="M12 4v4"/>
+            <path d="M8 8c0 5-2 8-4 10"/>
+            <path d="M16 8c0 5 2 8 4 10"/>
+            <path d="M7 15h10"/>
+          </svg>
+        </div>
+        <h3>Read English and Tamil print</h3>
+        <p>Extract printed text locally on the device. Review the extracted result and correct details before saving them.</p>
+      </article>
+
+      <article class="card mr-card">
+        <div class="mr-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+          </svg>
+        </div>
+        <h3>Build a searchable history</h3>
+        <p>Keep records organized per patient and find previous documents without digging through paper files.</p>
+      </article>
+
+      <article class="card mr-card">
+        <div class="mr-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17L17 7"/>
+            <path d="M9 7h8v8"/>
+          </svg>
+        </div>
+        <h3>Share on your terms</h3>
+        <p>Records stay private by default. Nothing leaves the device unless you explicitly share it through the Android system share sheet.</p>
+      </article>
+    </div>
+
+    <figure class="mr-diagram-card">
+      <div class="card-media card-media--diagram">
+        {% include diagram.html name="medirecord" %}
+        <figcaption class="media-caption">Concept pipeline diagram — no real screenshots or health data published.</figcaption>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="band band--subtle" id="privacy" aria-labelledby="mr-privacy-title">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-kicker">02 · Privacy Model</p>
+      <h2 id="mr-privacy-title" class="section-title">Designed around privacy</h2>
+      <p class="section-desc">
+        Health documents are deeply personal. MediRecord is built around a straightforward principle: your records remain under your control on your own device.
+      </p>
+    </div>
+
     <div class="mr-grid">
-      <article class="mr-card"><h3>On-device processing</h3><p>Document extraction runs locally. No cloud AI or server-side processing is part of the product design.</p></article>
-      <article class="mr-card"><h3>Encrypted local vault</h3><p>Health data is encrypted on the device, with key material protected by Android Keystore. The app locks when it moves out of active use.</p></article>
-      <article class="mr-card"><h3>Originals are preserved</h3><p>The source document remains available even when text extraction is incomplete, so you can return to the original.</p></article>
-      <article class="mr-card"><h3>No account or telemetry</h3><p>No account is required. There is no backend, cloud synchronization or product telemetry.</p></article>
-    </div>
-  </section>
+      <article class="card mr-card">
+        <h3>On-device processing</h3>
+        <p>Document extraction runs locally with no network round trip. No cloud AI or server-side processing is part of the product design.</p>
+      </article>
 
-  <section id="how-it-works" aria-labelledby="mr-steps-title">
-    <h2 id="mr-steps-title">From paper to personal history</h2>
+      <article class="card mr-card">
+        <h3>Encrypted local vault</h3>
+        <p>Health data is encrypted on the device, with key material protected by Android Keystore. The vault locks when the app moves out of active use.</p>
+      </article>
+
+      <article class="card mr-card">
+        <h3>Originals are preserved</h3>
+        <p>The source document is always preserved even when text extraction fails or is incomplete, so you can return to the original.</p>
+      </article>
+
+      <article class="card mr-card">
+        <h3>No account or telemetry</h3>
+        <p>No account is required. There is no backend, cloud synchronization, or product telemetry — and zero health data is collected on Aptwork.co.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how-it-works" aria-labelledby="mr-steps-title">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-kicker">03 · Step-by-Step</p>
+      <h2 id="mr-steps-title" class="section-title">From paper to personal history</h2>
+    </div>
+
     <ol class="mr-steps">
-      <li class="mr-step"><h3>Capture</h3><p>Photograph a medical document using your phone.</p></li>
-      <li class="mr-step"><h3>Review</h3><p>Check the locally extracted information and correct anything that needs attention.</p></li>
-      <li class="mr-step"><h3>Organize</h3><p>Save it to the right person's history and find it again when needed.</p></li>
+      <li class="mr-step">
+        <h3>Capture</h3>
+        <p>Photograph a printed medical document using your phone camera.</p>
+      </li>
+      <li class="mr-step">
+        <h3>Review</h3>
+        <p>Check the locally extracted text and correct anything that needs attention before saving.</p>
+      </li>
+      <li class="mr-step">
+        <h3>Organize</h3>
+        <p>Save it to the right person&rsquo;s history and search it later when you need it.</p>
+      </li>
     </ol>
-  </section>
 
-  <aside class="mr-note" aria-label="Medical disclaimer"><strong>Important:</strong> MediRecord is a document organization and text extraction tool. It does not diagnose conditions, interpret results as medical advice, or recommend treatment. Always rely on a qualified healthcare professional for medical decisions.</aside>
+    <aside class="mr-notice" aria-label="Medical disclaimer">
+      <strong>Important:</strong> MediRecord is a document organization and text extraction tool. It does not diagnose conditions, interpret results as medical advice, or recommend treatment. Always rely on a qualified healthcare professional for medical decisions.
+    </aside>
+  </div>
+</section>
 
-  <section id="hardware" aria-labelledby="mr-hardware-title">
-    <h2 id="mr-hardware-title">Built for practical devices</h2>
-    <p class="mr-lead">MediRecord is Android-first and designed with everyday hardware in mind, not only high-end phones. Its initial inference path uses single-threaded CPU execution to keep processing local and predictable.</p>
-  </section>
-
-  <section class="mr-final" id="access" aria-labelledby="mr-access-title">
-    <h2 id="mr-access-title">Interested in MediRecord?</h2>
-    <p>The initial Android build is currently in a controlled private distribution stage. There is no public APK download or public release. Contact me to discuss individually authorized preview access.</p>
-    <div class="mr-actions">
-      <a class="mr-button" href="mailto:tamilsabari@gmail.com?subject=MediRecord%20private%20preview">Contact for private access <span aria-hidden="true">↗</span></a>
-      <a class="mr-button alt" href="#privacy">Review privacy design</a>
+<section class="band band--lab" id="hardware" aria-labelledby="mr-hardware-title">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-kicker">04 · Runtime Profile</p>
+      <h2 id="mr-hardware-title" class="section-title">Built for practical devices</h2>
+      <p class="section-desc">
+        MediRecord is Android-first and engineered for everyday consumer hardware — not only flagship phones.
+      </p>
     </div>
-  </section>
 
-  <p class="mr-footer-note">Product status and access may change as the project progresses. MediRecord is an independent project by <a href="{{ '/' | relative_url }}">AptTec</a>. <a href="{{ '/' | relative_url }}">Return to the home page</a>.</p>
-</div>
+    <div class="mr-hardware-card">
+      <p>
+        Its closed local inference path uses dedicated single-threaded CPU execution (WASM) to keep on-device document processing local, self-contained, and predictable without relying on external APIs.
+      </p>
+      <ul class="tag-list" aria-label="Architecture traits">
+        <li>Android-first</li>
+        <li>Offline-first</li>
+        <li>Single-thread CPU WASM</li>
+        <li>Android Keystore</li>
+        <li>No backend</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="access" aria-labelledby="mr-access-title">
+  <div class="container">
+    <div class="cta-band">
+      <div>
+        <p class="section-kicker">05 · Distribution Status</p>
+        <h2 id="mr-access-title">Interested in MediRecord?</h2>
+        <p>
+          The initial owner-signed Android build is currently in a controlled private distribution stage for individually authorized recipients only. There is no public APK download or public release. Direct contact details are kept off this public site — please reach out via LinkedIn to inquire about preview access.
+        </p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="{{ site.linkedin_url }}" rel="noopener noreferrer">Inquire on LinkedIn <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-secondary" href="#privacy">Review privacy design</a>
+      </div>
+    </div>
+
+    <p class="mr-footer-note">
+      Product status and access may change as the project progresses. MediRecord is an independent project showcased on <a href="{{ '/' | relative_url }}">Aptwork.co</a>. <a href="{{ '/' | relative_url }}">Return to the home page</a>.
+    </p>
+  </div>
+</section>

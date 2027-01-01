@@ -1,0 +1,61 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-identity">
+        <a class="brand brand-footer" href="{{ '/' | relative_url }}" translate="no">
+          <svg class="brand-mark" viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="28" height="28" rx="6" class="brand-mark-bg"/>
+            <path d="M9.5 23L16 8.5L22.5 23" class="brand-mark-stroke" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12.2 18.2H19.8" class="brand-mark-bar" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-text">Aptwork</span>
+        </a>
+        <p class="footer-bio">
+          Personal engineering portfolio of {{ site.author }} — {{ site.role }}. Independent AI products, reusable enterprise systems, and local inference research.
+        </p>
+        <p class="footer-note">
+          Built with Jekyll &amp; GitHub Pages. No analytics, no tracking cookies, no third-party widgets.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h2 class="footer-heading">Explore</h2>
+        <ul class="footer-links">
+          <li><a href="{{ '/#products' | relative_url }}">Featured Products</a></li>
+          <li><a href="{{ '/SpokenEnglish/' | relative_url }}">Spoken English Beta</a></li>
+          <li><a href="{{ '/medirecord/' | relative_url }}">MediRecord Overview</a></li>
+          <li><a href="{{ '/#engineering' | relative_url }}">Production Engineering</a></li>
+          <li><a href="{{ '/#lab' | relative_url }}">AI Engineering Lab</a></li>
+          <li><a href="{{ '/profile/' | relative_url }}">Profile &amp; Résumé</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h2 class="footer-heading">Connect</h2>
+        <ul class="footer-links">
+          <li><a href="{{ site.linkedin_url }}" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://github.com/{{ site.github_username }}" rel="noopener noreferrer">GitHub (@{{ site.github_username }}) <span aria-hidden="true">↗</span></a></li>
+          <li><a href="{{ site.stackoverflow_url }}" rel="noopener noreferrer">Stack Overflow <span aria-hidden="true">↗</span></a></li>
+          <li><a href="{{ '/feed.xml' | relative_url }}">Atom / RSS Feed</a></li>
+        </ul>
+        <p class="footer-contact-note">
+          Direct contact details are kept off this public site; please reach out via LinkedIn.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h2 class="footer-heading">Family &amp; Journals</h2>
+        <ul class="footer-links">
+          <li><a href="{{ '/atheraa/' | relative_url }}">Atheraa — Resume &amp; Journal</a></li>
+          <li><a href="{{ '/athitha/' | relative_url }}">Athitha — Resume &amp; Journal</a></li>
+          <li><a href="{{ '/PROFILE_JOURNALS.html' | relative_url }}">Journal Guide</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; {{ site.time | date: "%Y" }} {{ site.author }}. Personal portfolio — Aptwork.co.</p>
+      <a href="{{ '/sitemap.xml' | relative_url }}">Sitemap</a>
+    </div>
+  </div>
+</footer>

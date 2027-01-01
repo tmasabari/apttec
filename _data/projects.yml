@@ -1,0 +1,324 @@
+# Single source of truth for the Aptwork.co project catalog.
+# Groups:
+#   product    — Featured independent AI products
+#   production — Production-proven enterprise engineering & open-source tools
+#   lab        — AI engineering lab (research, benchmarks, patches, incubating work)
+#
+# Rules:
+# - Never list forks or excluded repositories (e.g., HavenScout).
+# - Only link publicly accessible URLs. Mark private repositories clearly instead of linking to 404s.
+# - Keep claims and benchmark numbers qualified and traceable to public evidence.
+# - For real product screenshots, place compressed WebP/PNG under assets/images/ and set image + image_alt + width + height.
+
+- slug: spoken-english
+  title: Spoken English Micro-Trainer
+  group: product
+  featured: true
+  classification: Independent AI Product
+  status: Public beta
+  status_tone: beta
+  repo_visibility: private
+  tagline: Offline-first language learning, speaking practice, and reusable multilingual curricula.
+  problem: Practicing spoken English daily often depends on constant connectivity, cloud accounts, and subscription platforms.
+  delivers: Installable progressive web app ("Spoken Languages — பேசிப் பழகு") with Tamil and English interface options, topic-based speaking practice, optional local Indic English voice packs, and on-device progress storage.
+  stack:
+    - PWA
+    - Offline-first
+    - Local TTS
+    - Multilingual
+  license: Draft beta lessons
+  image: /assets/images/spoken-english-preview.webp
+  image_alt: Spoken Languages beta web app showing Tamil to Indian English topic selection, offline-ready indicator, and 150 practice cards across everyday topics.
+  image_width: 880
+  image_height: 550
+  image_caption: Live capture of the public beta PWA (zero user data).
+  primary_cta_label: Try the app
+  primary_cta_url: /SpokenEnglish/
+  primary_external: false
+  secondary_links:
+    - label: Voice credits & licenses
+      url: /SpokenEnglish/credits.html
+      external: false
+  highlights:
+    - Works offline with service-worker caching and local browser storage; learner progress stays on the device.
+    - Supports Tamil and English UI switching, speech speed control, and optional downloadable Indic English voice support.
+    - Source repository is currently private; live public beta is open above for direct testing.
+  privacy_note: No account required. Progress remains on the learner's device.
+
+- slug: medirecord
+  title: MediRecord
+  group: product
+  featured: true
+  classification: Independent AI Product
+  status: Controlled private access
+  status_tone: planned
+  repo_visibility: private
+  tagline: Offline-first, Android-first medical document organizer for English and Tamil printed records.
+  problem: Personal medical records are scattered across paper prescriptions, lab reports, and discharge summaries, yet uploading sensitive health documents to third-party clouds raises serious privacy concerns.
+  delivers: On-device document capture, local English and Tamil printed text extraction with review before saving, per-patient searchable history, encrypted local vault (Android Keystore), and explicit OS share sheet — no account, backend, cloud AI, or telemetry.
+  stack:
+    - Android-first
+    - Offline-first
+    - English & Tamil OCR
+    - On-device vault
+  diagram: medirecord
+  diagram_caption: Concept pipeline diagram — no real screenshots or health data published.
+  primary_cta_label: Product overview
+  primary_cta_url: /medirecord/
+  primary_external: false
+  secondary_links: []
+  highlights:
+    - Initial owner-signed Android build is in controlled private distribution to individually authorized recipients only.
+    - No public APK download or public release is offered, and no health data is collected on Aptwork.co.
+    - Organizes and extracts text only — never diagnoses conditions or provides medical or treatment advice.
+  privacy_note: Zero health data collection. Private repository.
+
+- slug: ai-engineering
+  title: AIEngineering
+  group: product
+  featured: true
+  classification: Independent AI Engineering Project
+  status: Private repo · Release pending
+  status_tone: planned
+  repo_visibility: private
+  tagline: Agent-neutral engineering skills, scoped context workflows, policies, and independent verification.
+  problem: Ad-hoc AI coding prompts produce inconsistent quality, bloated context, and unverified changes across real repositories.
+  delivers: Structured, agent-neutral engineering workflows combining reusable skills, context discipline, explicit policy guardrails, and verification gates.
+  stack:
+    - Agentic workflows
+    - Context engineering
+    - Verification
+    - Policies
+  diagram: ai-engineering
+  diagram_caption: Workflow structure diagram — representative public examples pending owner release approval.
+  primary_cta_label: Private repository
+  primary_cta_url: ""
+  secondary_links: []
+  highlights:
+    - Designed around tool-agnostic practices rather than vendor-specific claims.
+    - Repository is currently private; public examples and release status are pending owner review.
+
+- slug: azure-blob-adapter
+  title: AzureBlobAdapter
+  group: production
+  featured: true
+  classification: Enterprise Cloud Library
+  status: Production-proven · MIT
+  status_tone: production
+  repo_visibility: public
+  tagline: .NET Standard 2.0 storage adapter for moving System.IO applications to Azure Blob and Data Lake Storage with minimal changes.
+  problem: Legacy and enterprise .NET applications rely heavily on System.IO file system calls, making cloud storage migrations costly and error-prone.
+  delivers: Implements System.IO.Abstractions over Azure Blob Storage SDK v12 and Azure Data Lake Storage Gen2 hierarchical namespaces, mapping drives and shared folders to containers via mount points.
+  stack:
+    - C#
+    - .NET Standard 2.0
+    - Azure Blob SDK v12
+    - ADLS Gen2
+  license: MIT
+  diagram: azure-blob-adapter
+  diagram_caption: Architecture — adapter layer mapping System.IO.Abstractions calls to Azure storage.
+  primary_cta_label: View on GitHub
+  primary_cta_url: https://github.com/tmasabari/AzureBlobAdapter
+  primary_external: true
+  secondary_links: []
+  highlights:
+    - Supports both .NET Framework and .NET Core / modern .NET applications via .NET Standard 2.0.
+    - Covers core file, directory, stream, drive info, copy/move/rename, and encryption-capable operations.
+    - Explicitly an adapter rather than a filesystem emulator; cloud exception semantics and security differences are documented in the README.
+
+- slug: apttec-reports
+  title: AptTecReports
+  group: production
+  featured: true
+  classification: Enterprise Reporting Framework
+  status: Production-proven · MIT
+  status_tone: production
+  repo_visibility: public
+  tagline: Multi-tenant browser-based reporting framework and designer with reusable static templates.
+  problem: Server-side reporting platforms demand dedicated infrastructure, licensing, and per-application maintenance across large enterprise product suites.
+  delivers: Loads HTML report templates from a shared static host so multiple web applications reuse one reporting site, pairing developer design-time templates with end-user print-time layout, table, and WYSIWYG configuration.
+  stack:
+    - JavaScript
+    - HTML Templates
+    - Multi-tenant
+    - JSON / Grids
+  license: MIT
+  diagram: apttec-reports
+  diagram_caption: Architecture — shared static template host feeding browser-based reporting across apps.
+  primary_cta_label: View on GitHub
+  primary_cta_url: https://github.com/tmasabari/AptTecReports
+  primary_external: true
+  secondary_links: []
+  highlights:
+    - Separates design-time template governance (developers and business analysts) from print-time layout and WYSIWYG customization.
+    - Includes built-in integration patterns for Kendo/Telerik Grids and standard JSON data services.
+    - Open-source documentation covers template authoring, report designer usage, and server-side reporting trade-offs.
+
+- slug: db-studio-lite
+  title: DBStudioLite
+  group: production
+  featured: false
+  classification: Open-Source Developer Utility
+  status: Open source · AGPL-3.0
+  status_tone: production
+  repo_visibility: public
+  tagline: Lightweight (< 5 MB with .NET 4.8 runtime) database query organizer for SQL Server, JSON, and XML.
+  problem: Switching between multi-tenant databases and running repeatable operational queries often requires heavy IDE tooling or Excel licenses for exports.
+  delivers: Fast schema filtering, multi-environment connection switching, reusable snippet execution, ScintillaNET editing with incremental search, and ClosedXML Excel export.
+  stack:
+    - C#
+    - .NET 4.8
+    - SQL Server
+    - ClosedXML
+  license: AGPL-3.0
+  primary_cta_label: View on GitHub
+  primary_cta_url: https://github.com/tmasabari/DBStudioLite
+  primary_external: true
+  secondary_links: []
+  highlights:
+    - Designed for developers managing parallel environments and multi-tenant databases with similar schemas.
+    - Exports query results to .xlsx without requiring a Microsoft Office installation.
+
+- slug: citron-rdna4
+  title: Citron-RDNA4
+  group: lab
+  featured: true
+  classification: Local Inference Engine
+  status: Lab beta · v0.1.0-beta.1
+  status_tone: beta
+  repo_visibility: public
+  tagline: RDNA4-optimized local LLM inference engine (native Vulkan) targeting 16 GiB VRAM AMD Radeon RX 9070 GPUs.
+  problem: Running 35B-class sparse/MoE models at high decode speeds with long agent contexts on single consumer 16 GiB GPUs is tightly memory-bandwidth and VRAM constrained.
+  delivers: Native Vulkan inference engine and reproducible benchmark suite with ordinary inference as the supported public beta and opt-in experimental speculative/extended-context profiles.
+  stack:
+    - Vulkan
+    - AMD RDNA4
+    - Quantization
+    - Ruby / C++
+  license: MIT
+  diagram: citron-rdna4
+  diagram_caption: Verified public benchmark highlights from citron-rdna4 (single RX 9070 16 GiB, qualified workloads).
+  primary_cta_label: View repository
+  primary_cta_url: https://github.com/tmasabari/citron-rdna4
+  primary_external: true
+  secondary_links:
+    - label: v0.1.0-beta.1 release
+      url: https://github.com/tmasabari/citron-rdna4/releases/tag/v0.1.0-beta.1
+      external: true
+    - label: Benchmarks
+      url: https://github.com/tmasabari/citron-rdna4/blob/main/benchmark.md
+      external: true
+  attribution_prefix: "Adapted from upstream"
+  attribution_label: "kazuho/citron"
+  attribution_url: https://github.com/kazuho/citron
+  evidence:
+    - "Matched synthetic 4,096-token decode: 535.75 tok/s vs 168.17 tok/s ordinary control (exact greedy token match, 99.17% draft acceptance; experimental DFlash2/PF08 profile)."
+    - "22K-input prompt prefill: 3,903 tok/s (single RX 9070 16 GiB, Qwen4-35B-A3B GSQ-RCO IQ3_XXS; workload-specific)."
+    - "Ordinary inference is the supported public beta; extended-context and speculative profiles remain opt-in."
+
+- slug: radiance-patches
+  title: radiance-patches
+  group: lab
+  featured: false
+  classification: Upstream Patch Series
+  status: Patch series · Apache-2.0
+  status_tone: incubating
+  repo_visibility: public
+  tagline: AMD RDNA4 (gfx1201) tuning patches for StillDeadcode/radiance speculative decoding and cross-session lookup.
+  problem: Improving hybrid draft-plus-lookup acceptance and cross-session reuse on constrained consumer GPUs without breaking tool-call grammar bounds.
+  delivers: Focused patch series extending --draft-hybrid with agree/depth caps and an optional mode-0600 cross-session suffix ring buffer; tracks upstreamed v2.12.0 i4r KV cache and prefix-cache persistence items.
+  stack:
+    - ROCm / HIP
+    - RDNA4
+    - Speculative decode
+  license: Apache-2.0
+  primary_cta_label: View patch series
+  primary_cta_url: https://github.com/tmasabari/radiance-patches
+  primary_external: true
+  secondary_links: []
+  attribution_prefix: "Patch series for upstream"
+  attribution_label: "StillDeadcode/radiance"
+
+- slug: infer
+  title: Infer
+  group: lab
+  featured: false
+  classification: Architecture Research
+  status: Design baseline · Incubating
+  status_tone: incubating
+  repo_visibility: public
+  tagline: Documentation-only architecture baseline for a modular, local-first Rust inference engine on constrained hardware.
+  problem: Separating model-neutral scheduling, explicit memory-tier residency budgets, and observability from low-level compute kernels.
+  delivers: Product requirements, technical specifications, reference architecture, and Phase 1 MVP component designs targeting single-GPU ROCm/HIP hosts with narrow ggml/llama.cpp interoperability.
+  stack:
+    - Rust (planned)
+    - ROCm / HIP
+    - Memory tiers
+  primary_cta_label: View design docs
+  primary_cta_url: https://github.com/tmasabari/Infer
+  primary_external: true
+  secondary_links: []
+  highlights:
+    - Documentation baseline only — explicitly makes no engine implementation or performance claims.
+
+- slug: infer-monitor
+  title: InferMonitor
+  group: lab
+  featured: false
+  classification: Observability Companion
+  status: Incubating MVP · MIT
+  status_tone: incubating
+  repo_visibility: public
+  tagline: Loopback-only, read-only local inference observability for Linux host memory, AMD ROCm, and engine metrics.
+  problem: Local LLM benchmarking requires correlated host RAM, process memory, GPU telemetry, and raw engine metrics without shipping prompts or telemetry off-host.
+  delivers: Zero-dependency Python 3.11+ companion reading procfs, best-effort amd-smi/rocm-smi JSON output, and llama.cpp/PolyStrata metrics with session-aware JSONL history and no remote egress.
+  stack:
+    - Python 3.11+
+    - ROCm SMI
+    - Observability
+  license: MIT
+  primary_cta_label: View on GitHub
+  primary_cta_url: https://github.com/tmasabari/InferMonitor
+  primary_external: true
+  secondary_links: []
+
+- slug: tiny-router
+  title: TinyRouter
+  group: lab
+  featured: false
+  classification: Routing Experiment
+  status: Incubating POC · Apache-2.0
+  status_tone: incubating
+  repo_visibility: public
+  tagline: Deterministic-first local AI router testing rules, capability-matched small models, and structured escalation.
+  problem: Sending every request to large frontier models wastes cost and latency when deterministic rules or small local models can handle routine work.
+  delivers: Minimal POC where models never pick other models — they only return typed can_handle or escalate signals governed by an external rule engine.
+  stack:
+    - Python
+    - Rule-based routing
+    - Local LLMs
+  license: Apache-2.0
+  primary_cta_label: View on GitHub
+  primary_cta_url: https://github.com/tmasabari/TinyRouter
+  primary_external: true
+  secondary_links: []
+
+- slug: tiny-agent
+  title: TinyAgent
+  group: lab
+  featured: false
+  classification: Agent Runtime Experiment
+  status: Incubating · Design & POC
+  status_tone: incubating
+  repo_visibility: public
+  tagline: Minimal local-first agent runtime separating Decision, Generation, and Execution for small models.
+  problem: General-purpose agent loops expect small models to hold large context and make open-ended orchestration choices reliably.
+  delivers: Architecture and experimental runtime emphasizing deterministic L0 preflight rules, typed decision planes, model-neutral capability roles, policy isolation, and cache-first reuse.
+  stack:
+    - Python
+    - Typed decisions
+    - Local-first
+  primary_cta_label: View on GitHub
+  primary_cta_url: https://github.com/tmasabari/TinyAgent
+  primary_external: true
+  secondary_links: []

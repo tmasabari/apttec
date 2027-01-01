@@ -1,0 +1,21 @@
+---
+layout: default
+---
+<article class="prose-shell">
+  <div class="container container--narrow">
+    {% if page.title and page.title != "" %}
+      <header class="prose-header">
+        {% if page.kicker %}
+          <p class="section-kicker">{{ page.kicker }}</p>
+        {% endif %}
+        <h1 class="prose-title">{{ page.title | escape }}</h1>
+        {% if page.subtitle %}
+          <p class="prose-subtitle">{{ page.subtitle | escape }}</p>
+        {% endif %}
+      </header>
+    {% endif %}
+    <div class="prose">
+      {{ content }}
+    </div>
+  </div>
+</article>
