@@ -1,0 +1,32 @@
+---
+layout: default
+---
+<article class="prose-shell" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="container container--narrow">
+    <p class="back-nav"><a href="{{ '/#writing' | relative_url }}">← Back to Writing</a></p>
+    <header class="prose-header">
+      <div class="post-meta">
+        <time datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">
+          {{ page.date | date: "%d %B %Y" }}
+        </time>
+        {% if page.categories and page.categories.size > 0 %}
+          <span aria-hidden="true">·</span>
+          <span>{{ page.categories | join: ", " }}</span>
+        {% endif %}
+      </div>
+      {% if page.title and page.title != "" %}
+        <h1 class="prose-title" itemprop="name headline">{{ page.title | escape }}</h1>
+      {% else %}
+        <h1 class="prose-title" itemprop="name headline">Archived note</h1>
+      {% endif %}
+      {% if page.journal %}
+        <p class="post-journal-link">
+          Journal: <a href="{{ '/' | append: page.journal | append: '/' | relative_url }}">{{ page.journal | capitalize }}</a>
+        </p>
+      {% endif %}
+    </header>
+    <div class="prose" itemprop="articleBody">
+      {{ content }}
+    </div>
+  </div>
+</article>
