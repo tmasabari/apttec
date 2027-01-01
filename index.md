@@ -9,7 +9,7 @@ title: ""
 <h1 align="center">Hi 👋, I'm Sabarinathan Arthanari</h1>
 <h3 align="center">A passionate solution architect from India</h3>
 
-<p align="center"><a href="{{ '/atheraa/' | relative_url }}">Atheraa — Resume & Journal</a> · <a href="{{ '/athitha/' | relative_url }}">Athitha — Resume & Journal</a> · <a href="{{ '/medirecord/' | relative_url }}">MediRecord — Offline Medical Records</a></p>
+<p align="center"><a href="{{ '/atheraa/' | relative_url }}">Atheraa — Resume & Journal</a> · <a href="{{ '/athitha/' | relative_url }}">Athitha — Resume & Journal</a> · <a href="{{ '/medirecord/' | relative_url }}">MediRecord — Offline Medical Records</a> · <a href="{{ '/medirecord/' | relative_url }}">MediRecord — Offline Medical Records</a></p>
 <br><br>
 - 🌱 I’m currently learning **cloud and AI technologies**. I love coding in .NET and currently working as an <strong>Architect </strong>for a group of amazing programmers.
 
