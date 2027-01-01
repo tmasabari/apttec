@@ -22,7 +22,7 @@
 <li><a href="https://github.com/microsoft/onnxruntime" rel="noreferrer">ONNX Runtime Web</a> — © Microsoft Corporation, MIT; see <a href="https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt" rel="noreferrer">upstream third-party notices</a>. The candidate uses ONNX Runtime Web 1.31.1; the release package must include the notices for its exact runtime version.</li>
 </ul>
 <h2>Adaptations and review</h2>
-<p>Spoken Languages uses a blockwise INT4 ONNX conversion of eligible decoder and vocoder weights, a browser WASM adapter and generated lesson-input sidecars. The encoder remains essentially FP32; the original Vocos vocoder weights have also been quantized. Installation availability is shown in Settings. The upstream source does not document speaker consent for model release. No endorsement by the authors, institutions or speakers is implied.</p>
+<p>Spoken Languages supports precision-specific Indic ONNX packages: original FP32, locally calibrated per-channel INT8/FP32 (including an evaluated vocoder candidate), and blockwise INT4 (eligible decoder and vocoder layers; encoder largely FP32). All share a browser WASM adapter and generated lesson-input sidecars. INT8 and FP32 require exact-package review before release. Installation availability is shown in Settings. The upstream source does not document speaker consent for model release. No endorsement by the authors, institutions or speakers is implied.</p>
 <p>These materials are supplied without warranty. See the linked licenses and upstream notices. <a href="voice/notices.txt" download>Download the complete package license and provenance notices.</a></p>
 </main>
 </body>

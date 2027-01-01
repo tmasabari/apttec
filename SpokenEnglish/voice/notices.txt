@@ -2,7 +2,7 @@ Spoken Languages — optional Indian English experimental voice
 Source: https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english/tree/c2b1dd7607a2198483a7373a4d861e6663cc1c7c
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/legalcode
 Credit: Sulabh Katiyar (2026); LIMMITS 2024 / SYSPIN, © Indian Institute of Science, Bangalore, SPIRE Lab. https://ee.iisc.ac.in/limmitsdataset/SYSPIN-Dataset-Terms.pdf
-Changes by Spoken Languages: eligible MatMul weights in flow decoder and vocoder converted to blockwise INT4 (block 32); encoder remains essentially FP32. Runtime WASM 1.31.1, fixed SIMD, one thread. Input sidecars derived from pinned upstream English frontend and application curriculum. No endorsement implied.
+Changes by Spoken Languages: eligible MatMul weights in the released INT4 flow decoder and vocoder were converted to blockwise INT4 (block 32); encoder remains essentially FP32. Evaluation variants: source FP32 graphs unchanged; locally calibrated per-channel INT8 QDQ for Conv/MatMul in encoder and decoder, with an optional internal-vocoder INT8 candidate retaining the input Conv and final spectral projection at FP32. Gzip transfer is lossless. Exact-package approval remains separate. Runtime WASM 1.31.1, fixed SIMD, one thread. Input sidecars derived from pinned upstream English frontend and application curriculum. No endorsement implied.
 Owner-authorized experimental preview: speaker consent for voice-model release undocumented; qualified rights, pronunciation, Firefox/performance and physical device reviews remain incomplete.
 Exact evaluation registry SHA-256: 9eb1d031110b98dc21d697c7f544bea2d12ea8860ebff813ae6c6a316d6dbc34
 Package asset SHA-256:

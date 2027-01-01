@@ -38,13 +38,6 @@ next.paths[LEGACY_PATH]={...progress,prefs:{showAnswer:prefs.showEnglish,reading
 return validateV2(next);
 }
 export function validateBackup(raw){return raw?.version===1?migrateV1(raw):validateV2(raw);}
-export function readV2(storage){
-const current=storage.getItem(V2_KEY);
-if(current!==null)return validateV2(JSON.parse(current));
-const old=storage.getItem(V1_KEY);if(old===null)return emptyV2();
-const migrated=migrateV1(JSON.parse(old));saveV2(storage,migrated);return migrated;
-}
-export function saveV2(storage,state){storage.setItem(V2_KEY,JSON.stringify(validateV2(state)));}
 export function ratePath(state,pathId,cardId,pass,day){
 check(id(pathId)&&id(cardId),'Invalid rating ID');return {...state,paths:{...state.paths,[pathId]:rate(pathProgress(state,pathId),cardId,pass,day)}};
 }

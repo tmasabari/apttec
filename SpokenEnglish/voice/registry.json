@@ -75,6 +75,30 @@
   ],
   "models": [
     {
+      "family": "indic",
+      "locales": [
+        "en-IN"
+      ],
+      "label": "Indic Tiny TTS — Indian English",
+      "license": "CC BY 4.0 / MIT",
+      "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english",
+      "id": "indic-en-IN-int8",
+      "precision": "int8",
+      "approved": false
+    },
+    {
+      "family": "indic",
+      "locales": [
+        "en-IN"
+      ],
+      "label": "Indic Tiny TTS — Indian English",
+      "license": "CC BY 4.0 / MIT",
+      "source": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english",
+      "id": "indic-en-IN-fp32",
+      "precision": "fp32",
+      "approved": false
+    },
+    {
       "id": "indic-en-IN",
       "family": "indic",
       "locales": [
