@@ -50,25 +50,27 @@
   group: product
   featured: true
   classification: Independent AI Product
-  status: Private release · Beta planned
+  status: Controlled private access
   status_tone: planned
   repo_visibility: private
-  tagline: Privacy-first medical document organization powered by local OCR and on-device inference.
-  problem: Personal medical records are scattered across scans, PDFs, and photos, yet uploading sensitive health documents to third-party clouds raises serious privacy concerns.
-  delivers: Local document ingestion with OCR and on-device inference designed to organize records without leaving the user's device.
+  tagline: Offline-first, Android-first medical document organizer for English and Tamil printed records.
+  problem: Personal medical records are scattered across paper prescriptions, lab reports, and discharge summaries, yet uploading sensitive health documents to third-party clouds raises serious privacy concerns.
+  delivers: On-device document capture, local English and Tamil printed text extraction with review before saving, per-patient searchable history, encrypted local vault (Android Keystore), and explicit OS share sheet — no account, backend, cloud AI, or telemetry.
   stack:
-    - Local OCR
-    - On-device inference
-    - Privacy-first
+    - Android-first
+    - Offline-first
+    - English & Tamil OCR
+    - On-device vault
   diagram: medirecord
   diagram_caption: Concept pipeline diagram — no real screenshots or health data published.
-  primary_cta_label: Public beta coming soon
-  primary_cta_url: ""
+  primary_cta_label: Product overview
+  primary_cta_url: /medirecord/
+  primary_external: false
   secondary_links: []
   highlights:
-    - Currently in private release while safety, privacy, and public-release checks are finalized.
-    - No public download is offered and no health data is collected on Aptwork.co.
-    - Public beta announcement and approved screenshots will be published only after owner review.
+    - Initial owner-signed Android build is in controlled private distribution to individually authorized recipients only.
+    - No public APK download or public release is offered, and no health data is collected on Aptwork.co.
+    - Organizes and extracts text only — never diagnoses conditions or provides medical or treatment advice.
   privacy_note: Zero health data collection. Private repository.
 
 - slug: ai-engineering
